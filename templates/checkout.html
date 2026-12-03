@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Pagamento PIX {{ pedido.order_code }} — sovietLuna{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Checkout PIX Oficial</div>
+        <h2>Pedido {{ pedido.order_code }}</h2>
+      </div>
+      <span class="status-pill status-{{ pedido.status }}">{{ pedido.status | replace('_', ' ') }}</span>
+    </div>
+
+    <div class="pix-grid">
+      <div class="panel-box" style="text-align: center;">
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Escaneie o QR Code PIX</h3>
+        <p style="color: var(--muted); font-size: 14px;">
+          Abra o app do seu banco e aponte a câmera. O valor exato de
+          <strong>R$ {{ "%.2f"|format(pedido.total)|replace(".", ",") }}</strong> já vai preenchido.
+        </p>
+
+        <div class="qr-wrapper">
+          <img src="{{ qr_data_uri }}" alt="QR Code PIX {{ pedido.order_code }}" style="width: 220px; height: 220px;">
+        </div>
+
+        <div style="text-align: left; margin-top: 14px;">
+          <label style="font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;">PIX Copia e Cola</label>
+          <textarea id="pix-code" class="input" rows="3" readonly style="font-family: var(--font-mono); font-size: 12px; margin-top: 6px;">{{ pedido.pix_payload }}</textarea>
+          <button type="button" class="btn-red" style="width: 100%; margin-top: 10px;" onclick="copiarPix()">
+            Copiar Código PIX
+          </button>
+          <p id="copy-feedback" style="font-family: var(--font-mono); font-size: 12px; color: var(--black); margin: 8px 0 0; text-align: center;"></p>
+        </div>
+
+        <p style="font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 16px;">
+          Chave destino: {{ pedido.pix_key_used }}
+        </p>
+      </div>
+
+      <div class="panel-box">
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Resumo do Pedido</h3>
+        <p style="font-size: 14px; margin: 4px 0;"><strong>Cliente:</strong> {{ pedido.customer_name }}</p>
+        <p style="font-size: 14px; margin: 4px 0;"><strong>E-mail:</strong> {{ pedido.customer_email }}</p>
+        <p style="font-size: 14px; margin: 4px 0 18px;"><strong>Entrega:</strong> {{ pedido.shipping_address }}</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qtd</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in itens %}
+                <tr>
+                  <td>{{ item.product_name }}</td>
+                  <td style="font-family: var(--font-mono);">{{ item.quantity }}</td>
+                  <td style="font-family: var(--font-mono);">R$ {{ "%.2f"|format(item.unit_price * item.quantity)|replace(".", ",") }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--black);">
+          <span style="font-family: var(--font-mono); text-transform: uppercase;">Total do Pedido</span>
+          <strong style="font-family: var(--font-mono); font-size: 22px; color: var(--red);">
+            R$ {{ "%.2f"|format(pedido.total)|replace(".", ",") }}
+          </strong>
+        </div>
+
+        <p style="font-size: 13px; color: var(--muted); margin-top: 18px;">
+          Assim que você efetuar o PIX, o Comitê Central (João e esposa) confirma o pagamento no painel e inicia o envio.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function copiarPix() {
+  const campo = document.getElementById("pix-code");
+  campo.select();
+  navigator.clipboard.writeText(campo.value).then(() => {
+    document.getElementById("copy-feedback").textContent = "Código PIX copiado! Cole no app do seu banco.";
+  });
+}
+</script>
+{% endblock %}

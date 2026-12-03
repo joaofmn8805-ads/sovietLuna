@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}sovietLuna — Loja Oficial da Camarada Luna{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div>
+        <div class="eyebrow">Edição Independente • Comitê Central Felino</div>
+        <h1>Todo poder aos <em>miados</em> sociáveis.</h1>
+        <p class="hero-lead">
+          Adesivos vinílicos com frases revolucionárias, impressões 3D autorais e colecionáveis inspirados na <strong>Luna</strong> — a gatinha preta de olhos amarelos que exige sachê coletivo.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#catalogo" class="btn-red">Explorar Catálogo</a>
+          <a href="#luna-galeria" class="btn-outline">Conhecer a Luna</a>
+        </div>
+      </div>
+
+      <div class="hero-meta">
+        <div>
+          <strong>01 / Adesivos</strong>
+          <span>Vinil fosco à prova d'água</span>
+        </div>
+        <div>
+          <strong>02 / Impressão 3D</strong>
+          <span>PLA de alta definição</span>
+        </div>
+        <div>
+          <strong>03 / PIX Direto</strong>
+          <span>QR Code oficial na hora</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="luna-frame">
+        <img src="{{ url_for('static', filename='images/luna/1000226003.jpg') }}" alt="Luna — Gatinha preta de olhos amarelos">
+        <div class="luna-caption">
+          <span>Camarada Luna • Retrato Oficial</span>
+          <span class="eyes-pill">Olhos #F4C430</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="manifesto-bar">
+  <div class="container manifesto-track">
+    <span>OS MEIOS DE SACHÊ PERTENCEM AOS GATOS</span>
+    <span class="star">★</span>
+    <span>PROLETÁRIOS DO SOFÁ, UNI-VOS</span>
+    <span class="star">★</span>
+    <span>ABAIXO A DITADURA DA PORTA FECHADA</span>
+    <span class="star">★</span>
+    <span>SOVIETLUNA</span>
+  </div>
+</div>
+
+<section class="section" id="catalogo">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Produção do Comitê</div>
+        <h2>Catálogo da Loja</h2>
+      </div>
+      <div class="filter-tabs">
+        <a href="{{ url_for('index', categoria='todos') }}#catalogo" class="filter-tab {% if categoria_atual == 'todos' %}active{% endif %}">Todos</a>
+        <a href="{{ url_for('index', categoria='adesivos') }}#catalogo" class="filter-tab {% if categoria_atual == 'adesivos' %}active{% endif %}">Adesivos</a>
+        <a href="{{ url_for('index', categoria='impressao-3d') }}#catalogo" class="filter-tab {% if categoria_atual == 'impressao-3d' %}active{% endif %}">Impressão 3D</a>
+        <a href="{{ url_for('index', categoria='colecionaveis') }}#catalogo" class="filter-tab {% if categoria_atual == 'colecionaveis' %}active{% endif %}">Ideias & Colecionáveis</a>
+      </div>
+    </div>
+
+    {% if produtos %}
+      <div class="catalog-grid">
+        {% for p in produtos %}
+          <article class="product-item">
+            <a href="{{ url_for('product_detail', slug=p.slug) }}" class="product-media">
+              <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
+              {% if p.badge %}
+                <span class="product-badge">{{ p.badge }}</span>
+              {% endif %}
+            </a>
+            <div class="product-body">
+              <span class="product-cat">{{ p.category | replace('-', ' ') }}</span>
+              <h3 class="product-title">
+                <a href="{{ url_for('product_detail', slug=p.slug) }}">{{ p.name }}</a>
+              </h3>
+              {% if p.phrase %}
+                <p class="product-phrase">“{{ p.phrase }}”</p>
+              {% endif %}
+              <div class="product-footer">
+                <span class="price">R$ {{ "%.2f"|format(p.price)|replace(".", ",") }}</span>
+                <button
+                  type="button"
+                  class="btn-black"
+                  onclick='addToCart({{ {"id": p.id, "name": p.name, "price": p.price, "image": p.image_url}|tojson }})'>
+                  + Sacola
+                </button>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color: var(--muted);">Nenhum produto encontrado nesta categoria.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section luna-gallery-section" id="luna-galeria">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">A Inspiração</div>
+        <h2>Arquivo Fotográfico da Luna</h2>
+      </div>
+      <p style="margin:0; max-width: 420px; color: var(--muted); font-size: 14px;">
+        Preta no pelo, amarela nos olhos, sociável com todo mundo que chega perto e implacável na cobrança de carinho.
+      </p>
+    </div>
+
+    <div class="gallery-strip">
+      {% for foto in fotos_luna %}
+        <div class="gallery-shot">
+          <img src="{{ foto }}" alt="Foto real da Luna" loading="lazy">
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

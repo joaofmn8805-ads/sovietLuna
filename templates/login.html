@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Entrar — sovietLuna{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-box">
+    <div class="eyebrow">Acesso ao Comitê</div>
+    <h1>Entrar na Loja</h1>
+    <p style="color: var(--muted); font-size: 14px; margin-bottom: 24px;">
+      Use sua conta de cliente para acompanhar pedidos ou sua conta de administrador.
+    </p>
+
+    <form method="POST">
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input class="input" id="email" name="email" type="email" required placeholder="camarada@exemplo.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Senha</label>
+        <input class="input" id="password" name="password" type="password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn-red" style="width: 100%; margin-top: 8px;">Entrar</button>
+    </form>
+
+    <p style="margin-top: 20px; font-size: 13px; color: var(--muted); text-align: center;">
+      Ainda não tem conta de cliente? <a href="{{ url_for('register') }}" style="color: var(--red); font-weight: 600;">Criar cadastro</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

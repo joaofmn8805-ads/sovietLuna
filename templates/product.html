@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ produto.name }} — sovietLuna{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p style="font-family: var(--font-mono); font-size: 12px; margin-bottom: 24px;">
+      <a href="{{ url_for('index') }}">← Voltar ao catálogo</a> / {{ produto.category }}
+    </p>
+
+    <div class="pix-grid" style="margin-top: 0;">
+      <div class="panel-box" style="padding: 0; overflow: hidden;">
+        <img src="{{ produto.image_url }}" alt="{{ produto.name }}" style="width: 100%; aspect-ratio: 4/4; object-fit: cover;">
+      </div>
+
+      <div class="panel-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          {% if produto.badge %}
+            <span class="status-pill" style="background: var(--red); color: #fff; border-color: var(--red); margin-bottom: 14px;">
+              {{ produto.badge }}
+            </span>
+          {% endif %}
+          <h1 style="font-family: var(--font-display); font-size: 32px; margin: 0 0 12px; line-height: 1.1;">
+            {{ produto.name }}
+          </h1>
+          {% if produto.phrase %}
+            <p style="font-size: 18px; color: var(--red); font-style: italic; margin: 0 0 18px;">
+              “{{ produto.phrase }}”
+            </p>
+          {% endif %}
+          <p style="color: var(--muted); margin: 0 0 24px;">{{ produto.description }}</p>
+        </div>
+
+        <div>
+          <div style="border-top: 1px solid var(--line); padding-top: 20px; margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+            <span class="price" style="font-size: 26px;">R$ {{ "%.2f"|format(produto.price)|replace(".", ",") }}</span>
+            <span style="font-family: var(--font-mono); font-size: 12px; color: var(--muted);">
+              Estoque: {{ produto.stock }} un.
+            </span>
+          </div>
+          <button
+            type="button"
+            class="btn-red"
+            style="width: 100%; padding: 14px;"
+            onclick='addToCart({{ {"id": produto.id, "name": produto.name, "price": produto.price, "image": produto.image_url}|tojson }})'>
+            Adicionar à Sacola
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

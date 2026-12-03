@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+sovietluna.db
+static/images/uploads/*
+!static/images/uploads/.gitkeep

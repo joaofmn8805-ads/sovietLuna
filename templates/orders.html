@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Meus Pedidos — sovietLuna{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Histórico</div>
+        <h2>Meus Pedidos</h2>
+      </div>
+      <a href="{{ url_for('index') }}" class="btn-outline">Voltar à Loja</a>
+    </div>
+
+    {% if pedidos %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Data</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Pagamento PIX</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pedidos %}
+              <tr>
+                <td style="font-family: var(--font-mono); font-weight: 700;">{{ p.order_code }}</td>
+                <td>{{ p.created_at }}</td>
+                <td style="font-family: var(--font-mono);">R$ {{ "%.2f"|format(p.total)|replace(".", ",") }}</td>
+                <td><span class="status-pill status-{{ p.status }}">{{ p.status | replace('_', ' ') }}</span></td>
+                <td><a href="{{ url_for('order_checkout', order_code=p.order_code) }}" class="btn-outline">Ver QR Code / Detalhes</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="panel-box">
+        <p style="margin: 0;">Você ainda não fez nenhum pedido. <a href="{{ url_for('index') }}" style="color: var(--red); font-weight: 600;">Explorar produtos da Luna</a>.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

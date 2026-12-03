@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Painel Admin — sovietLuna{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Comitê Central • Administração</div>
+        <h2>Painel da Loja</h2>
+      </div>
+      <span style="font-family: var(--font-mono); font-size: 12px;">Logado como: {{ current_user.name }}</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <span>Total de Pedidos</span>
+        <strong>{{ resumo.total_pedidos }}</strong>
+      </div>
+      <div class="stat-card" style="border-left: 4px solid var(--yellow);">
+        <span>Aguardando PIX</span>
+        <strong>{{ resumo.aguardando_pix }}</strong>
+      </div>
+      <div class="stat-card" style="border-left: 4px solid var(--red);">
+        <span>Faturamento Confirmado</span>
+        <strong>R$ {{ "%.2f"|format(resumo.faturamento_confirmado)|replace(".", ",") }}</strong>
+      </div>
+      <div class="stat-card">
+        <span>Produtos Ativos</span>
+        <strong>{{ resumo.produtos_ativos }}</strong>
+      </div>
+    </div>
+
+    <!-- Configurações do PIX (editável no futuro sem mexer no código) -->
+    <div class="pix-grid" style="margin-top: 0;">
+      <div class="panel-box">
+        <div class="eyebrow">Pagamentos</div>
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Configuração da Chave PIX</h3>
+        <form method="POST" action="{{ url_for('admin_update_settings') }}">
+          <div class="form-group">
+            <label>Chave PIX (E-mail, CPF, CNPJ ou Aleatória)</label>
+            <input class="input" name="pix_key" value="{{ site_settings.get('pix_key', '') }}" required>
+          </div>
+          <div class="form-group">
+            <label>Nome do Recebedor (sem acentos, até 25 letras)</label>
+            <input class="input" name="pix_name" value="{{ site_settings.get('pix_name', '') }}" required>
+          </div>
+          <div class="form-group">
+            <label>Cidade do Recebedor</label>
+            <input class="input" name="pix_city" value="{{ site_settings.get('pix_city', '') }}" required>
+          </div>
+          <div class="form-group">
+            <label>Aviso na Barra Superior</label>
+            <input class="input" name="store_notice" value="{{ site_settings.get('store_notice', '') }}">
+          </div>
+          <button type="submit" class="btn-red">Salvar Configuração PIX</button>
+        </form>
+      </div>
+
+      <!-- Adicionar Novo Produto -->
+      <div class="panel-box">
+        <div class="eyebrow">Catálogo</div>
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Novo Produto da Luna</h3>
+        <form method="POST" action="{{ url_for('admin_add_product') }}" enctype="multipart/form-data">
+          <div class="form-group">
+            <label>Nome do Produto</label>
+            <input class="input" name="name" required placeholder="Ex.: Adesivo Luna Bolchevique">
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label>Categoria</label>
+              <select name="category">
+                <option value="adesivos">Adesivos</option>
+                <option value="impressao-3d">Impressão 3D</option>
+                <option value="colecionaveis">Colecionáveis</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Preço (R$)</label>
+              <input class="input" name="price" required placeholder="19.90">
+            </div>
+            <div class="form-group">
+              <label>Estoque</label>
+              <input class="input" name="stock" type="number" value="20" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Frase da Luna (opcional)</label>
+            <input class="input" name="phrase" placeholder="Ex.: Trabalhadores do sofá, uni-vos!">
+          </div>
+          <div class="form-group">
+            <label>Descrição</label>
+            <textarea class="input" name="description" rows="2" required></textarea>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label>Foto da Luna (preset)</label>
+              <select name="image_preset">
+                <option value="/static/images/luna/1000226003.jpg">Luna Língua / Olhos Amarelos</option>
+                <option value="/static/images/luna/1000282382.jpg">Luna Brincando</option>
+                <option value="/static/images/luna/1000282392.jpg">Luna Olhando Alto</option>
+                <option value="/static/images/luna/1000300845.jpg">Luna na Caixa</option>
+                <option value="/static/images/luna/1000282398.jpg">Luna Pose</option>
+                <option value="/static/images/luna/1000300923.jpg">Luna Retrato</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Ou enviar nova foto</label>
+              <input class="input" type="file" name="image_file" accept="image/*">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Selo (opcional)</label>
+            <input class="input" name="badge" placeholder="Ex.: NOVO, LIMITADO">
+          </div>
+          <button type="submit" class="btn-black">Adicionar Produto</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Pedidos -->
+    <div style="margin-top: 40px;">
+      <h3 style="font-family: var(--font-display);">Pedidos Recebidos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Cliente / Entrega</th>
+              <th>Itens</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pedidos %}
+              <tr>
+                <td style="font-family: var(--font-mono); font-weight: 700;">
+                  <a href="{{ url_for('order_checkout', order_code=p.order_code) }}">{{ p.order_code }}</a>
+                  <br><small style="color:var(--muted);">{{ p.created_at }}</small>
+                </td>
+                <td>
+                  <strong>{{ p.customer_name }}</strong> ({{ p.customer_email }})<br>
+                  <small>{{ p.shipping_address }}</small>
+                </td>
+                <td>
+                  {% for item in itens_por_pedido.get(p.id, []) %}
+                    <div>{{ item.quantity }}x {{ item.product_name }}</div>
+                  {% endfor %}
+                </td>
+                <td style="font-family: var(--font-mono);">R$ {{ "%.2f"|format(p.total)|replace(".", ",") }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_update_order_status', order_id=p.id) }}" style="display:flex; gap:6px; align-items:center;">
+                    <select name="status" style="width:auto; padding:6px;">
+                      {% for st in ['aguardando_pix', 'pago', 'em_producao', 'enviado', 'cancelado'] %}
+                        <option value="{{ st }}" {% if p.status == st %}selected{% endif %}>{{ st | replace('_', ' ') }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-outline" style="padding:6px 10px;">OK</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" style="color: var(--muted);">Nenhum pedido recebido ainda.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Produtos -->
+    <div style="margin-top: 40px;">
+      <h3 style="font-family: var(--font-display);">Produtos Cadastrados</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Preço / Estoque / Visível</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pr in produtos %}
+              <tr>
+                <td><strong>{{ pr.name }}</strong></td>
+                <td style="font-family: var(--font-mono);">{{ pr.category }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_update_product', product_id=pr.id) }}" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input class="input" name="price" value="{{ '%.2f'|format(pr.price) }}" style="width:90px; padding:6px;">
+                    <input class="input" name="stock" type="number" value="{{ pr.stock }}" style="width:75px; padding:6px;">
+                    <label style="font-size:12px;">
+                      <input type="checkbox" name="active" value="1" {% if pr.active == 1 %}checked{% endif %}> Ativo
+                    </label>
+                    <button type="submit" class="btn-outline" style="padding:6px 10px;">Salvar</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Contas Admin + Troca de Senha -->
+    <div class="pix-grid">
+      <div class="panel-box">
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Administradores (2 Contas)</h3>
+        <ul style="padding-left: 18px; margin: 0;">
+          {% for adm in admins %}
+            <li style="margin-bottom: 8px;"><strong>{{ adm.name }}</strong> — <code>{{ adm.email }}</code></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="panel-box">
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Alterar Minha Senha</h3>
+        <form method="POST" action="{{ url_for('admin_change_password') }}" style="display:flex; gap:10px;">
+          <input class="input" type="password" name="new_password" minlength="6" placeholder="Nova senha (mín. 6 caracteres)" required>
+          <button type="submit" class="btn-black">Atualizar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
