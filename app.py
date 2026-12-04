@@ -372,22 +372,45 @@ def register():
 
         conn = get_db()
         existing = conn.execute(
-            "SELECT id FROM users WHERE LOWER(email) = ?", (email,)
+            "SELECT id, role, email_verified FROM users WHERE LOWER(email) = ?", (email,)
         ).fetchone()
-        if existing:
+        if existing and (existing["email_verified"] or existing["role"] == "admin"):
             conn.close()
-            flash("Já existe uma conta com esse e-mail.", "error")
+            flash("Já existe uma conta com esse e-mail. Faça login.", "error")
             return render_template("register.html")
 
         token = secrets.token_urlsafe(32)
-        conn.execute(
-            """
-            INSERT INTO users
-                (name, email, password_hash, role, email_verified, verify_token, verify_sent_at)
-            VALUES (?, ?, ?, 'client', 0, ?, datetime('now', 'localtime'))
-            """,
-            (name, email, generate_password_hash(password), token),
-        )
+        if existing:
+            # Cadastro pendente (link não chegou/expirou): reenvia um link novo
+            # em vez de travar a pessoa. Nome e senha NÃO mudam, para que
+            # terceiros não consigam assumir uma conta pendente alheia; quem
+            # confirma pelo link entra direto na conta.
+            conn.execute(
+                """
+                UPDATE users
+                SET verify_token = ?, verify_sent_at = datetime('now', 'localtime')
+                WHERE id = ?
+                """,
+                (token, existing["id"]),
+            )
+            row = conn.execute(
+                "SELECT name FROM users WHERE id = ?", (existing["id"],)
+            ).fetchone()
+            name = row["name"]
+            flash(
+                "Você já tinha um cadastro pendente com este e-mail: enviamos um novo "
+                "link de confirmação. Sua senha continua a do primeiro cadastro.",
+                "info",
+            )
+        else:
+            conn.execute(
+                """
+                INSERT INTO users
+                    (name, email, password_hash, role, email_verified, verify_token, verify_sent_at)
+                VALUES (?, ?, ?, 'client', 0, ?, datetime('now', 'localtime'))
+                """,
+                (name, email, generate_password_hash(password), token),
+            )
         conn.commit()
         conn.close()
 
