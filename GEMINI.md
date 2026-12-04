@@ -21,12 +21,15 @@ Loja oficial da gatinha comunista **Luna** — adesivos, impressões 3D e produt
 - `templates/` — Templates Jinja2 (`base.html`, `index.html`, `product.html`, `login.html`, `register.html`, `orders.html`, `checkout.html`, `admin.html`)
 - `static/css/style.css` — Design system editorial construtivista minimalista
 - `static/js/app.js` — Carrinho lateral, filtros e interações da loja
-- `static/images/luna/` — Fotos reais da Luna copiadas de `~/Imagens` e uploads do painel admin
+- `static/images/luna/` — Fotos reais da Luna copiadas de `~/Imagens`
+- `static/images/luna/arte/` — Montagens construtivistas geradas a partir das fotos reais (retrato oficial + 8 capas de produto)
+- `tools/gerar_montagens.py` — Gerador das montagens em PIL (recorte da Luna, duotone, tipografia e elementos geométricos na paleta do site)
 
 ## Decisões
 - Projeto criado em `~/projetos/sovietLuna` seguindo organização por subpasta.
 - Chave PIX, nome do recebedor e cidade armazenados na tabela `settings` para edição futura sem alteração de código.
 - Contas padrão dos 2 admins criadas no seed inicial (alteráveis no primeiro acesso).
+- Capas dos produtos e retrato do herói usam as montagens de `static/images/luna/arte/`, não as fotos cruas; para regerar, rode `python3 tools/gerar_montagens.py` na raiz do projeto.
 
 ## Próximos Passos
 - Subir o repositório para o GitHub via MCP/Git após validação local.

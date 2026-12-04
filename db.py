@@ -121,7 +121,7 @@ def init_db() -> None:
                 50,
                 "Os meios de sachê pertencem aos gatos.",
                 "Adesivo vinílico fosco à prova d'água (8x8 cm) com a Luna em alto contraste e olhos amarelos vibrantes.",
-                "/static/images/luna/1000226003.jpg",
+                "/static/images/luna/arte/adesivo-meios-de-sache.png",
                 "BEST-SELLER",
             ),
             (
@@ -132,7 +132,7 @@ def init_db() -> None:
                 45,
                 "Proletários do sofá, uni-vos!",
                 "Vinil resistente para notebook, garrafa ou caderno. Corte especial com acabamento minimalista branco, vermelho e preto.",
-                "/static/images/luna/1000282382.jpg",
+                "/static/images/luna/arte/adesivo-proletarios-sofa.png",
                 "NOVO",
             ),
             (
@@ -143,7 +143,7 @@ def init_db() -> None:
                 60,
                 "Abaixo a ditadura da porta fechada!",
                 "Retrato da Camarada Luna exigindo acesso imediato a todos os cômodos da casa. Impressão UV de longa duração.",
-                "/static/images/luna/1000282392.jpg",
+                "/static/images/luna/arte/adesivo-porta-fechada.png",
                 "",
             ),
             (
@@ -154,7 +154,7 @@ def init_db() -> None:
                 12,
                 "Vigilância revolucionária na sua estante.",
                 "Escultura impressa em 3D (PLA premium preto fosco com estrela vermelha e detalhes pintados à mão nos olhos amarelos). Altura: 12 cm.",
-                "/static/images/luna/1000226003.jpg",
+                "/static/images/luna/arte/3d-busto-luna-boina.png",
                 "EDIÇÃO LIMITADA",
             ),
             (
@@ -165,7 +165,7 @@ def init_db() -> None:
                 30,
                 "Pequeno no bolso, gigante na luta.",
                 "Chaveiro bicolor em impressão 3D de alta definição com argola metálica reforçada. Leve e super resistente.",
-                "/static/images/luna/1000300845.jpg",
+                "/static/images/luna/arte/3d-chaveiro-foice-patinha.png",
                 "",
             ),
             (
@@ -176,7 +176,7 @@ def init_db() -> None:
                 25,
                 "Leia teoria, dê sachê.",
                 "Marcador ultrafino em PLA vermelho e preto com silhueta das orelhas da Luna espiando no topo do livro.",
-                "/static/images/luna/1000282398.jpg",
+                "/static/images/luna/arte/3d-marcador-manifesto.png",
                 "IDEIA NOVA",
             ),
             (
@@ -187,7 +187,7 @@ def init_db() -> None:
                 18,
                 "Carregue compras, não exploração.",
                 "Algodão cru 100% gramatura grossa com estampa construtivista em vermelho e preto da Camarada Luna.",
-                "/static/images/luna/1000300923.jpg",
+                "/static/images/luna/arte/ecobag-manifesto-sache.png",
                 "IDEIA NOVA",
             ),
             (
@@ -198,7 +198,7 @@ def init_db() -> None:
                 20,
                 "Todo poder aos miados sociáveis.",
                 "Pôster impresso em papel couchê fosco 250g, estética construtivista limpa para emoldurar.",
-                "/static/images/luna/1000226003.jpg",
+                "/static/images/luna/arte/poster-construtivista-luna.png",
                 "EDITORIAL",
             ),
         ]

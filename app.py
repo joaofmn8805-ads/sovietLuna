@@ -419,7 +419,7 @@ def admin_add_product():
     phrase = request.form.get("phrase", "").strip()
     description = request.form.get("description", "").strip()
     badge = request.form.get("badge", "").strip().upper()
-    image_url = request.form.get("image_preset", "/static/images/luna/1000226003.jpg").strip()
+    image_url = request.form.get("image_preset", "/static/images/luna/arte/luna-soviet-hero.png").strip()
 
     file = request.files.get("image_file")
     if file and file.filename and _allowed_file(file.filename):
