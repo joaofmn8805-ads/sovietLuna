@@ -5,6 +5,7 @@ import secrets
 import re
 import smtplib
 from email.message import EmailMessage
+from email.utils import formataddr
 from functools import wraps
 from flask import (
     Flask,
@@ -142,7 +143,9 @@ def _smtp_enviar(destino: str, assunto: str, corpo: str) -> tuple[bool, str]:
 
     msg = EmailMessage()
     msg["Subject"] = assunto
-    msg["From"] = remetente
+    # Mostra "sovietLuna" como nome do remetente, a menos que o admin já
+    # tenha escrito um nome no campo (ex.: "Loja <email@gmail.com>").
+    msg["From"] = remetente if "<" in remetente else formataddr(("sovietLuna", remetente))
     msg["To"] = destino
     msg.set_content(corpo)
 
@@ -181,6 +184,8 @@ def _enviar_email_confirmacao(destino: str, nome: str, link: str) -> bool:
 Para ativar sua conta na sovietLuna e poder comprar, confirme seu e-mail clicando no link abaixo:
 
 {link}
+
+Se este e-mail caiu no spam, marque como "Não é spam" para receber nossos avisos de pedido.
 
 Se você não criou esta conta, ignore esta mensagem.
 
