@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261204') }}">
   <meta name="shipping-fee" content="{{ site_settings.get('shipping_fee', '0') }}">
 </head>
 <body>
@@ -38,6 +38,18 @@
         <a href="{{ url_for('subscription') }}">Assinatura</a>
         <a href="{{ url_for('diario') }}">Diário</a>
         <a href="{{ url_for('index') }}#luna-galeria">A Camarada</a>
+        {# Atalhos de conta: só aparecem no celular, dentro da faixa do menu #}
+        {% if current_user %}
+          {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-mobile nav-account">Painel Admin</a>
+          {% else %}
+            <a href="{{ url_for('account') }}" class="nav-mobile nav-account">Minha Conta</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}" class="nav-mobile">Sair</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="nav-mobile nav-account">Entrar</a>
+          <a href="{{ url_for('register') }}" class="nav-mobile">Criar Conta</a>
+        {% endif %}
       </nav>
 
       <div class="header-actions">
