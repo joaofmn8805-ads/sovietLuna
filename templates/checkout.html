@@ -1,47 +1,78 @@
 {% extends "base.html" %}
-{% block title %}Pagamento PIX {{ pedido.order_code }} — sovietLuna{% endblock %}
+{% set metodos = {'pix': 'PIX', 'debito': 'Cartão de débito', 'credito': 'Cartão de crédito'} %}
+{% set metodo = metodos.get(pedido.payment_method, pedido.payment_method) %}
+{% block title %}Pagamento {{ pedido.order_code }} — sovietLuna{% endblock %}
 
 {% block content %}
 <section class="section">
   <div class="container">
     <div class="section-head">
       <div>
-        <div class="eyebrow">Checkout PIX Oficial</div>
+        <div class="eyebrow">Checkout • {{ metodo }}</div>
         <h2>Pedido {{ pedido.order_code }}</h2>
       </div>
       <span class="status-pill status-{{ pedido.status }}">{{ pedido.status | replace('_', ' ') }}</span>
     </div>
 
     <div class="pix-grid">
-      <div class="panel-box" style="text-align: center;">
-        <h3 style="font-family: var(--font-display); margin-top: 0;">Escaneie o QR Code PIX</h3>
-        <p style="color: var(--muted); font-size: 14px;">
-          Abra o app do seu banco e aponte a câmera. O valor exato de
-          <strong>R$ {{ "%.2f"|format(pedido.total)|replace(".", ",") }}</strong> já vai preenchido.
-        </p>
+      {% if pedido.payment_method == 'pix' and qr_data_uri %}
+        <div class="panel-box" style="text-align: center;">
+          <h3 style="font-family: var(--font-display); margin-top: 0;">Escaneie o QR Code PIX</h3>
+          <p style="color: var(--muted); font-size: 14px;">
+            Abra o app do seu banco e aponte a câmera. O valor exato de
+            <strong>R$ {{ "%.2f"|format(pedido.total)|replace(".", ",") }}</strong> já vai preenchido.
+          </p>
 
-        <div class="qr-wrapper">
-          <img src="{{ qr_data_uri }}" alt="QR Code PIX {{ pedido.order_code }}" style="width: 220px; height: 220px;">
+          <div class="qr-wrapper">
+            <img src="{{ qr_data_uri }}" alt="QR Code PIX {{ pedido.order_code }}" style="width: 220px; height: 220px;">
+          </div>
+
+          <div style="text-align: left; margin-top: 14px;">
+            <label style="font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;">PIX Copia e Cola</label>
+            <textarea id="pix-code" class="input" rows="3" readonly style="font-family: var(--font-mono); font-size: 12px; margin-top: 6px;">{{ pedido.pix_payload }}</textarea>
+            <button type="button" class="btn-red" style="width: 100%; margin-top: 10px;" onclick="copiarPix()">
+              Copiar Código PIX
+            </button>
+            <p id="copy-feedback" style="font-family: var(--font-mono); font-size: 12px; color: var(--black); margin: 8px 0 0; text-align: center;"></p>
+          </div>
+
+          <p style="font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 16px;">
+            Chave destino: {{ pedido.pix_key_used }}
+          </p>
         </div>
+      {% else %}
+        <div class="panel-box">
+          <h3 style="font-family: var(--font-display); margin-top: 0;">Pagamento com {{ metodo }}</h3>
+          <p style="color: var(--muted); font-size: 14px;">
+            Pedido de <strong>R$ {{ "%.2f"|format(pedido.total)|replace(".", ",") }}</strong>
+            {% if pedido.payment_method == 'credito' %}
+              em <strong>{{ pedido.installments }}x</strong>.
+            {% endif %}
+          </p>
 
-        <div style="text-align: left; margin-top: 14px;">
-          <label style="font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;">PIX Copia e Cola</label>
-          <textarea id="pix-code" class="input" rows="3" readonly style="font-family: var(--font-mono); font-size: 12px; margin-top: 6px;">{{ pedido.pix_payload }}</textarea>
-          <button type="button" class="btn-red" style="width: 100%; margin-top: 10px;" onclick="copiarPix()">
-            Copiar Código PIX
-          </button>
-          <p id="copy-feedback" style="font-family: var(--font-mono); font-size: 12px; color: var(--black); margin: 8px 0 0; text-align: center;"></p>
+          {% if card_link %}
+            <p style="font-size: 14px;">Finalize o pagamento no ambiente seguro do processador de cartões:</p>
+            <a href="{{ card_link }}" target="_blank" rel="noopener" class="btn-red" style="width: 100%; margin-top: 12px;">
+              Ir para o pagamento seguro
+            </a>
+          {% else %}
+            <p style="font-size: 14px;">
+              Assim que o pedido for conferido, o Comitê Central enviará um
+              <strong>link de pagamento seguro</strong> para
+              <strong>{{ pedido.customer_email }}</strong>.
+            </p>
+            <p style="font-size: 13px; color: var(--muted);">
+              O pedido fica separado no painel com o status <em>aguardando pagamento</em>.
+            </p>
+          {% endif %}
         </div>
-
-        <p style="font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 16px;">
-          Chave destino: {{ pedido.pix_key_used }}
-        </p>
-      </div>
+      {% endif %}
 
       <div class="panel-box">
         <h3 style="font-family: var(--font-display); margin-top: 0;">Resumo do Pedido</h3>
         <p style="font-size: 14px; margin: 4px 0;"><strong>Cliente:</strong> {{ pedido.customer_name }}</p>
         <p style="font-size: 14px; margin: 4px 0;"><strong>E-mail:</strong> {{ pedido.customer_email }}</p>
+        <p style="font-size: 14px; margin: 4px 0;"><strong>Pagamento:</strong> {{ metodo }}{% if pedido.payment_method == 'credito' %} ({{ pedido.installments }}x){% endif %}</p>
         <p style="font-size: 14px; margin: 4px 0 18px;"><strong>Entrega:</strong> {{ pedido.shipping_address }}</p>
 
         <div class="table-wrap">
@@ -65,7 +96,16 @@
           </table>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--black);">
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:16px;">
+          <span>Subtotal dos itens</span>
+          <span style="font-family: var(--font-mono);">R$ {{ "%.2f"|format(subtotal)|replace(".", ",") }}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:6px;">
+          <span>Frete Correios (Butantã) — já incluído</span>
+          <span style="font-family: var(--font-mono);">R$ {{ "%.2f"|format(shipping_fee)|replace(".", ",") }}</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--black);">
           <span style="font-family: var(--font-mono); text-transform: uppercase;">Total do Pedido</span>
           <strong style="font-family: var(--font-mono); font-size: 22px; color: var(--red);">
             R$ {{ "%.2f"|format(pedido.total)|replace(".", ",") }}
@@ -73,7 +113,11 @@
         </div>
 
         <p style="font-size: 13px; color: var(--muted); margin-top: 18px;">
-          Assim que você efetuar o PIX, o Comitê Central (João e esposa) confirma o pagamento no painel e inicia o envio.
+          {% if pedido.payment_method == 'pix' %}
+            Assim que você efetuar o PIX, o Comitê Central (João e esposa) confirma o pagamento no painel e inicia o envio.
+          {% else %}
+            O Comitê Central confirma o pagamento e inicia o envio assim que a operadora do cartão aprovar.
+          {% endif %}
         </p>
       </div>
     </div>
@@ -83,6 +127,7 @@
 <script>
 function copiarPix() {
   const campo = document.getElementById("pix-code");
+  if (!campo) return;
   campo.select();
   navigator.clipboard.writeText(campo.value).then(() => {
     document.getElementById("copy-feedback").textContent = "Código PIX copiado! Cole no app do seu banco.";

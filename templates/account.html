@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Minha Conta — sovietLuna{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Área do Cliente</div>
+        <h2>Minha Conta</h2>
+      </div>
+      <p style="margin:0; color: var(--muted); font-size:14px;">
+        {{ current_user.name }} · {{ current_user.email }}<br>
+        <a href="{{ url_for('my_orders') }}" style="text-decoration: underline;">Ver meus pedidos</a>
+      </p>
+    </div>
+
+    <div class="pix-grid">
+      <div class="panel-box">
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Meus Endereços</h3>
+        {% if enderecos %}
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            {% for e in enderecos %}
+              <div style="border:1px solid var(--black); padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <strong style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase;">
+                    {{ e.label }}
+                  </strong>
+                  {% if e.is_default %}<span class="status-pill status-pago">Principal</span>{% endif %}
+                </div>
+                <p style="font-size:13px; margin:6px 0; color:var(--muted);">
+                  {{ e.street }}, {{ e.number }}{% if e.complement %} — {{ e.complement }}{% endif %}<br>
+                  {{ e.district }}{% if e.district %} · {% endif %}{{ e.city }}/{{ e.state }} · CEP {{ e.cep }}
+                </p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  {% if not e.is_default %}
+                    <form method="POST" action="{{ url_for('set_default_address', address_id=e.id) }}">
+                      <button type="submit" class="btn-outline" style="padding:5px 9px; font-size:10px;">Tornar principal</button>
+                    </form>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('delete_address', address_id=e.id) }}"
+                        onsubmit="return confirm('Remover este endereço?');">
+                    <button type="submit" class="btn-outline" style="padding:5px 9px; font-size:10px;">Remover</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color: var(--muted); font-size:14px;">Nenhum endereço cadastrado ainda.</p>
+        {% endif %}
+      </div>
+
+      <div class="panel-box">
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Adicionar Endereço</h3>
+        <form method="POST" action="{{ url_for('add_address') }}">
+          <div class="form-group">
+            <label>Identificação</label>
+            <input class="input" name="label" placeholder="Casa, Trabalho, Casa da vó..." value="Casa">
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>CEP</label>
+              <input class="input" name="cep" id="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" required>
+              <small id="cep-status" style="font-family: var(--font-mono); font-size:11px; color: var(--muted);"></small>
+            </div>
+            <div class="form-group">
+              <label>Rua / Avenida</label>
+              <input class="input" name="street" id="street" required>
+            </div>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Número</label>
+              <input class="input" name="number" id="number" required>
+            </div>
+            <div class="form-group">
+              <label>Complemento</label>
+              <input class="input" name="complement" placeholder="Apto, bloco, fundos...">
+            </div>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Bairro</label>
+              <input class="input" name="district" id="district">
+            </div>
+            <div class="form-group">
+              <label>Cidade</label>
+              <input class="input" name="city" id="city" required>
+            </div>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>UF</label>
+              <input class="input" name="state" id="state" maxlength="2" required>
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" name="is_default" value="1"> Usar como principal
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-red">Salvar Endereço</button>
+        </form>
+      </div>
+    </div>
+
+    <div style="margin-top: 46px;">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Pagamento</div>
+          <h3 style="font-family: var(--font-display); margin:0; font-size: clamp(1.6rem,2.6vw,2.2rem);">Cartões e Débito Automático</h3>
+        </div>
+        <p style="margin:0; max-width: 460px; color: var(--muted); font-size: 14px;">
+          Cadastre para agilizar seus pedidos. Por segurança, <strong>não guardamos o número completo do cartão nem o CVV</strong>.
+        </p>
+      </div>
+
+      <div class="pix-grid" style="margin-top: 0;">
+        <div class="panel-box">
+          <h3 style="font-family: var(--font-display); margin-top: 0;">Formas Salvas</h3>
+          {% if pagamentos %}
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              {% for p in pagamentos %}
+                <div style="border:1px solid var(--black); padding:12px;">
+                  {% if p.kind == 'card' %}
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <strong style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase;">{{ p.label }}</strong>
+                      <span style="font-family: var(--font-mono); font-size:11px; color:var(--muted);">{{ p.card_expiry }}</span>
+                    </div>
+                    <p style="font-size:14px; margin:6px 0; color:var(--muted);">
+                      {{ p.card_brand }} •••• {{ p.card_last4 }}<br>
+                      {{ p.card_holder }}
+                    </p>
+                  {% else %}
+                    <strong style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase;">{{ p.label }}</strong>
+                    <p style="font-size:14px; margin:6px 0; color:var(--muted);">
+                      {{ p.bank_name }} · Ag. {{ p.bank_agency }} · Conta {{ p.bank_account }}<br>
+                      {{ p.bank_account_type }}{% if p.bank_account_type %} · {% endif %}{{ p.bank_holder }}
+                    </p>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('delete_payment_profile', profile_id=p.id) }}"
+                        onsubmit="return confirm('Remover esta forma de pagamento?');">
+                    <button type="submit" class="btn-outline" style="padding:5px 9px; font-size:10px;">Remover</button>
+                  </form>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p style="color: var(--muted); font-size:14px;">Nenhuma forma de pagamento salva ainda.</p>
+          {% endif %}
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="panel-box">
+            <h3 style="font-family: var(--font-display); margin-top: 0;">Cadastrar Cartão</h3>
+            <form method="POST" action="{{ url_for('add_payment_profile') }}">
+              <input type="hidden" name="kind" value="card">
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label>Apelido</label>
+                  <input class="input" name="label" placeholder="Meu cartão">
+                </div>
+                <div class="form-group">
+                  <label>Bandeira</label>
+                  <select class="input" name="card_brand" required>
+                    <option value="">Selecione</option>
+                    <option>Visa</option>
+                    <option>Mastercard</option>
+                    <option>Elo</option>
+                    <option>American Express</option>
+                    <option>Hipercard</option>
+                    <option>Outro</option>
+                  </select>
+                </div>
+              </div>
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label>4 últimos dígitos</label>
+                  <input class="input" name="card_last4" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="1234" required>
+                </div>
+                <div class="form-group">
+                  <label>Validade (MM/AA)</label>
+                  <input class="input" name="card_expiry" maxlength="5" pattern="\d{2}/\d{2}" placeholder="12/29" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Nome impresso no cartão</label>
+                <input class="input" name="card_holder" required>
+              </div>
+              <button type="submit" class="btn-black">Salvar Cartão</button>
+            </form>
+          </div>
+
+          <div class="panel-box">
+            <h3 style="font-family: var(--font-display); margin-top: 0;">Dados para Débito Automático</h3>
+            <form method="POST" action="{{ url_for('add_payment_profile') }}">
+              <input type="hidden" name="kind" value="bank">
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label>Apelido</label>
+                  <input class="input" name="label" placeholder="Débito mensal">
+                </div>
+                <div class="form-group">
+                  <label>Titular da conta</label>
+                  <input class="input" name="bank_holder" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Banco</label>
+                <input class="input" name="bank_name" placeholder="Ex.: Nubank, Itaú, Caixa..." required>
+              </div>
+              <div class="admin-grid-3">
+                <div class="form-group">
+                  <label>Agência</label>
+                  <input class="input" name="bank_agency" inputmode="numeric" required>
+                </div>
+                <div class="form-group">
+                  <label>Conta</label>
+                  <input class="input" name="bank_account" required>
+                </div>
+                <div class="form-group">
+                  <label>Tipo</label>
+                  <select class="input" name="bank_account_type">
+                    <option>Corrente</option>
+                    <option>Poupança</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-black">Salvar Dados Bancários</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const cepInput = document.getElementById("cep");
+const cepStatus = document.getElementById("cep-status");
+
+async function buscarCep() {
+  const cep = (cepInput.value || "").replace(/\D/g, "");
+  if (cep.length !== 8) return;
+  cepStatus.textContent = "Buscando CEP...";
+  try {
+    const res = await fetch("https://viacep.com.br/ws/" + cep + "/json/");
+    const dados = await res.json();
+    if (dados.erro) {
+      cepStatus.textContent = "CEP não encontrado.";
+      return;
+    }
+    document.getElementById("street").value = dados.logradouro || "";
+    document.getElementById("district").value = dados.bairro || "";
+    document.getElementById("city").value = dados.localidade || "";
+    document.getElementById("state").value = dados.uf || "";
+    cepStatus.textContent = "Endereço preenchido. Informe o número.";
+    document.getElementById("number").focus();
+  } catch {
+    cepStatus.textContent = "Não foi possível buscar o CEP. Preencha manualmente.";
+  }
+}
+
+cepInput.addEventListener("blur", buscarCep);
+cepInput.addEventListener("input", () => {
+  let v = cepInput.value.replace(/\D/g, "").slice(0, 8);
+  if (v.length > 5) v = v.slice(0, 5) + "-" + v.slice(5);
+  cepInput.value = v;
+  if (v.replace(/\D/g, "").length === 8) buscarCep();
+});
+</script>
+{% endblock %}

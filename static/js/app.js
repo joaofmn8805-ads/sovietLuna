@@ -61,8 +61,19 @@ function renderCart() {
   const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
   const totalPrice = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
 
+  const shippingMeta = document.querySelector('meta[name="shipping-fee"]');
+  const shippingFee = parseFloat((shippingMeta?.content || "0").replace(",", ".")) || 0;
+  const frete = cart.length > 0 ? shippingFee : 0;
+
+  const subtotalEl = document.getElementById("cart-subtotal");
+  const shippingRow = document.getElementById("cart-shipping-row");
+  const shippingEl = document.getElementById("cart-shipping");
+
   if (countEl) countEl.textContent = totalQty;
-  if (totalEl) totalEl.textContent = formatBRL(totalPrice);
+  if (subtotalEl) subtotalEl.textContent = formatBRL(totalPrice);
+  if (shippingRow) shippingRow.style.display = cart.length > 0 ? "flex" : "none";
+  if (shippingEl) shippingEl.textContent = formatBRL(frete);
+  if (totalEl) totalEl.textContent = formatBRL(totalPrice + frete);
   if (!listEl) return;
 
   if (cart.length === 0) {
@@ -96,6 +107,17 @@ function renderCart() {
     .join("");
 }
 
+function updatePaymentUI() {
+  const form = document.querySelector(".checkout-form");
+  if (!form) return;
+  const checked = form.querySelector("input[name='payment_method']:checked");
+  const method = checked ? checked.value : "pix";
+  const installments = document.getElementById("installments");
+  if (installments) {
+    installments.style.display = method === "credito" ? "block" : "none";
+  }
+}
+
 async function submitCheckout(event) {
   event.preventDefault();
   const cart = getCart();
@@ -110,7 +132,7 @@ async function submitCheckout(event) {
   if (errEl) errEl.textContent = "";
 
   btn.disabled = true;
-  btn.textContent = "Gerando PIX...";
+  btn.textContent = "Finalizando...";
 
   try {
     const res = await fetch("/api/checkout", {
@@ -118,17 +140,21 @@ async function submitCheckout(event) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         items: cart.map((i) => ({ id: i.id, qty: i.qty })),
-        customer_name: form.customer_name.value,
-        customer_email: form.customer_email.value,
-        shipping_address: form.shipping_address.value,
-        notes: form.notes.value,
+        address_id: form.address_id ? form.address_id.value : null,
+        notes: form.notes ? form.notes.value : "",
+        payment_method: form.payment_method.value,
+        installments: form.installments ? form.installments.value : 1,
       }),
     });
     const data = await res.json();
+    if (res.status === 401 && data.login_url) {
+      window.location.href = data.login_url;
+      return;
+    }
     if (!res.ok) {
       if (errEl) errEl.textContent = data.error || "Erro ao fechar pedido.";
       btn.disabled = false;
-      btn.textContent = "Gerar PIX do Pedido";
+      btn.textContent = "Finalizar Pedido";
       return;
     }
 
@@ -137,10 +163,14 @@ async function submitCheckout(event) {
   } catch {
     if (errEl) errEl.textContent = "Falha de conexão. Tente novamente.";
     btn.disabled = false;
-    btn.textContent = "Gerar PIX do Pedido";
+    btn.textContent = "Finalizar Pedido";
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   renderCart();
+  updatePaymentUI();
+  document.querySelectorAll("input[name='payment_method']").forEach((input) => {
+    input.addEventListener("change", updatePaymentUI);
+  });
 });

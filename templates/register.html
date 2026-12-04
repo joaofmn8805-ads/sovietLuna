@@ -7,13 +7,16 @@
     <div class="eyebrow">Novo Camarada</div>
     <h1>Criar Conta</h1>
     <p style="color: var(--muted); font-size: 14px; margin-bottom: 24px;">
-      Cadastre-se para acompanhar seus pedidos e pagamentos PIX na sovietLuna.
+      Para comprar na sovietLuna é preciso ter conta. É rapidinho — depois você cadastra seus endereços e acompanha pedidos.
+    </p>
+    <p style="color: var(--muted); font-size: 13px; margin: -10px 0 20px;">
+      Vamos enviar um <strong>link de confirmação para o seu e-mail</strong>. A conta só fica ativa depois da confirmação.
     </p>
 
     <form method="POST">
       <div class="form-group">
         <label for="name">Nome completo</label>
-        <input class="input" id="name" name="name" type="text" required placeholder="Seu nome">
+        <input class="input" id="name" name="name" type="text" required minlength="2" placeholder="Seu nome">
       </div>
       <div class="form-group">
         <label for="email">E-mail</label>
@@ -22,6 +25,10 @@
       <div class="form-group">
         <label for="password">Senha (mín. 6 caracteres)</label>
         <input class="input" id="password" name="password" type="password" minlength="6" required placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label for="password_confirm">Confirmar senha</label>
+        <input class="input" id="password_confirm" name="password_confirm" type="password" minlength="6" required placeholder="••••••••">
       </div>
       <button type="submit" class="btn-black" style="width: 100%; margin-top: 8px;">Criar Conta</button>
     </form>

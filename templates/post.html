@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — sovietLuna{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 820px;">
+    <a href="{{ url_for('diario') }}" style="font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; text-decoration: underline;">← Voltar ao Diário</a>
+
+    <div class="section-head" style="margin-top: 16px;">
+      <div>
+        <div class="eyebrow">Diário da Luna • {{ post.created_at }}</div>
+        <h2>{{ post.title }}</h2>
+      </div>
+    </div>
+
+    {% if post.image_url %}
+      <div class="post-hero">
+        <img src="{{ post.image_url }}" alt="{{ post.title }}">
+      </div>
+    {% endif %}
+
+    {% if post.body %}
+      <div class="post-body">
+        {% for paragrafo in post.body.split('\n') %}
+          {% if paragrafo.strip() %}<p>{{ paragrafo }}</p>{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if post.instagram_url or site_settings.get('instagram_url') %}
+      <a href="{{ post.instagram_url or site_settings.get('instagram_url') }}" target="_blank" rel="noopener" class="btn-outline" style="margin-top: 20px;">
+        Ver no Instagram {{ site_settings.get('instagram_handle', '@sovietluna') }}
+      </a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

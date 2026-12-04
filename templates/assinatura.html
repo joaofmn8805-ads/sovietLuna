@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Assinatura Kit Luna — sovietLuna{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Clube de Assinatura • Kits Mensais</div>
+        <h2>Receba um kit completo todo mês</h2>
+      </div>
+      <p style="margin:0; max-width: 440px; color: var(--muted); font-size: 14px;">
+        {{ site_settings.get('subscription_notice', 'Assine o Kit Luna e receba um kit completo todos os meses, direto na sua casa.') }}
+        <br><span style="font-family: var(--font-mono); font-size:11px; text-transform:uppercase; color:var(--red);">Frete já incluído nos planos.</span>
+      </p>
+    </div>
+
+    <div class="plans-grid">
+      {% for plano in planos %}
+        <article class="plan-card {% if loop.first %}plan-card-featured{% endif %}">
+          <span class="plan-months">{{ plano.months }} mês{% if plano.months > 1 %}es{% endif %}</span>
+          <h3>{{ plano.name }}</h3>
+          <div class="plan-price">
+            R$ {{ "%.2f"|format(plano.price)|replace(".", ",") }}
+            <small>≈ R$ {{ "%.2f"|format(plano.price / plano.months)|replace(".", ",") }}/mês</small>
+          </div>
+          <p>{{ plano.description }}</p>
+          <a href="#form-assinatura" class="btn-outline">Escolher este plano</a>
+        </article>
+      {% else %}
+        <p style="color: var(--muted);">Nenhum plano ativo no momento.</p>
+      {% endfor %}
+    </div>
+
+    {% if planos %}
+    <div class="panel-box" id="form-assinatura" style="margin-top: 36px; max-width: 760px;">
+      <div class="eyebrow">Adesão</div>
+      <h3 style="font-family: var(--font-display); margin-top: 0;">Montar minha assinatura</h3>
+      {% if not current_user %}
+        <div style="border:1px solid var(--black); padding:16px; text-align:center;">
+          <p style="font-size:14px; margin:0 0 10px;">Para assinar, entre ou crie sua conta.</p>
+          <a href="{{ url_for('login', next=url_for('subscription')) }}" class="btn-red" style="display:block; margin-bottom:8px;">Entrar</a>
+          <a href="{{ url_for('register') }}" class="btn-outline" style="display:block;">Criar conta</a>
+        </div>
+      {% elif not enderecos_usuario %}
+        <p style="font-size:14px;">Você precisa de um endereço de entrega cadastrado para assinar.</p>
+        <a href="{{ url_for('account') }}" class="btn-red">Cadastrar endereço</a>
+      {% else %}
+        <form method="POST" action="{{ url_for('subscription') }}" class="subscription-form">
+          <div class="form-group">
+            <label>Plano</label>
+            <select class="input" name="plan_id" required>
+              {% for plano in planos %}
+                <option value="{{ plano.id }}">
+                  {{ plano.name }} — R$ {{ "%.2f"|format(plano.price)|replace(".", ",") }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Endereço de entrega</label>
+            <select class="input" name="address_id" required>
+              {% for e in enderecos_usuario %}
+                <option value="{{ e.id }}" {% if e.is_default %}selected{% endif %}>
+                  {{ e.label }} — {{ e.street }}, {{ e.number }} — {{ e.city }}/{{ e.state }}
+                </option>
+              {% endfor %}
+            </select>
+            <a href="{{ url_for('account') }}" style="font-family: var(--font-mono); font-size:11px; text-decoration:underline;">+ Gerenciar endereços</a>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>WhatsApp / Telefone</label>
+              <input class="input" name="phone" placeholder="(11) 90000-0000">
+            </div>
+            <div class="form-group">
+              <label>Observações (opcional)</label>
+              <input class="input" name="notes" placeholder="Preferências, ponto de referência...">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Forma de pagamento</label>
+            <div class="pay-options" role="radiogroup" aria-label="Forma de pagamento">
+              <label class="pay-option">
+                <input type="radio" name="payment_method" value="pix" checked>
+                <span>PIX</span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="payment_method" value="debito">
+                <span>Débito</span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="payment_method" value="credito">
+                <span>Crédito</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group" id="sub-parcelas" style="display:none;">
+            <label>Parcelas no crédito</label>
+            <select class="input" name="installments">
+              {% for n in range(1, 13) %}
+                <option value="{{ n }}">{{ n }}x</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn-red">Confirmar Assinatura</button>
+        </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+document.querySelectorAll("input[name='payment_method']").forEach(function (input) {
+  input.addEventListener("change", function () {
+    var box = document.getElementById("sub-parcelas");
+    if (box) box.style.display = input.value === "credito" && input.checked ? "block" : "none";
+  });
+});
+</script>
+{% endblock %}

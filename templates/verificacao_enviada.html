@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Confirme seu e-mail — sovietLuna{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-box">
+    <div class="eyebrow">Quase lá</div>
+    <h1>Confirme seu e-mail</h1>
+
+    {% if enviado %}
+      <p style="color: var(--muted); font-size: 15px;">
+        Enviamos um link de confirmação para <strong>{{ email }}</strong>.
+        Abra o e-mail e clique no link para ativar sua conta e poder comprar.
+      </p>
+      <p style="color: var(--muted); font-size: 13px;">
+        Não achou? Verifique a caixa de spam ou reenvie abaixo.
+      </p>
+    {% else %}
+      <p style="color: var(--muted); font-size: 15px;">
+        O envio automático de e-mail ainda não está configurado. Use o link abaixo
+        para confirmar sua conta neste ambiente local.
+      </p>
+      {% if dev_link %}
+        <div style="border:1px dashed var(--red); background:#FFFDF8; padding:14px; margin:14px 0;">
+          <div style="font-family: var(--font-mono); font-size:11px; text-transform:uppercase; color:var(--red); margin-bottom:6px;">
+            Modo local · SMTP não configurado
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin:0 0 10px;">
+            Use o botão para confirmar agora. Em produção este link vai por e-mail e não aparece na tela.
+          </p>
+          <a href="{{ dev_link }}" class="btn-red" style="width:100%; text-align:center;">Confirmar minha conta</a>
+          <details style="margin-top:10px;">
+            <summary style="cursor:pointer; font-size:12px; color:var(--muted);">Mostrar link manual</summary>
+            <p style="word-break: break-all; font-size:12px; margin:8px 0 0;">{{ dev_link }}</p>
+          </details>
+        </div>
+      {% else %}
+        <p style="font-size: 14px; color: var(--muted);">
+          Fale com o Comitê Central para confirmar seu cadastro manualmente.
+        </p>
+      {% endif %}
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('resend_confirmation') }}" style="margin-top: 20px;">
+      <input type="hidden" name="email" value="{{ email }}">
+      <button type="submit" class="btn-outline" style="width:100%;">Reenviar link de confirmação</button>
+    </form>
+
+    <p style="margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center;">
+      Já confirmou? <a href="{{ url_for('login') }}" style="color: var(--red); font-weight: 600;">Entrar</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Foto da impressão 3D em breve">
+  <rect width="800" height="600" fill="#FAF9F6"/>
+  <path d="M0 0 L800 0 L800 150 L0 540 Z" fill="#111111"/>
+  <path d="M0 540 L800 150 L800 168 L0 558 Z" fill="#C81D25"/>
+  <circle cx="620" cy="430" r="150" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+  <polygon points="620.0,338.0 642.7,398.7 707.5,401.6 656.7,441.9 674.1,504.4 620.0,468.6 565.9,504.4 583.3,441.9 532.5,401.6 597.3,398.7" fill="#C81D25" stroke="#111111" stroke-width="2"/>
+  <rect x="56" y="64" width="140" height="4" fill="#FAF9F6"/>
+  <text x="56" y="110" font-family="'Space Grotesk', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="5" fill="#FAF9F6">SOVIETLUNA • IMPRESSÃO 3D</text>
+  <text x="56" y="196" font-family="'Space Grotesk', Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-1" fill="#111111">FOTO EM BREVE</text>
+  <text x="56" y="248" font-family="'JetBrains Mono', monospace" font-size="18" letter-spacing="4" fill="#C81D25">PEÇA IMPRESSA EM PLA</text>
+  <text x="56" y="520" font-family="'Inter', Arial, sans-serif" font-size="16" fill="#5A5852">Envie a foto real pelo Painel Admin.</text>
+</svg>

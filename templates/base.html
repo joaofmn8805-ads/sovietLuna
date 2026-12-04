@@ -8,12 +8,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta name="shipping-fee" content="{{ site_settings.get('shipping_fee', '0') }}">
 </head>
 <body>
   <div class="top-strip">
-    {{ site_settings.get('store_notice', 'Comitê Central da Luna • Pagamento direto via PIX') }}
     <span class="eye-dot"></span>
-    sovietLuna
+    {{ site_settings.get('store_notice', 'Achadinhos e produtinhos comunistas da gatinha Luna') }}
+    <span class="eye-dot"></span>
   </div>
 
   <header class="site-header">
@@ -34,8 +35,8 @@
 
       <nav class="nav-links">
         <a href="{{ url_for('index') }}#catalogo">Catálogo</a>
-        <a href="{{ url_for('index', categoria='adesivos') }}#catalogo">Adesivos</a>
-        <a href="{{ url_for('index', categoria='impressao-3d') }}#catalogo">Impressão 3D</a>
+        <a href="{{ url_for('subscription') }}">Assinatura</a>
+        <a href="{{ url_for('diario') }}">Diário</a>
         <a href="{{ url_for('index') }}#luna-galeria">A Camarada</a>
       </nav>
 
@@ -44,11 +45,12 @@
           {% if current_user.role == 'admin' %}
             <a href="{{ url_for('admin_dashboard') }}" class="btn-outline">Painel Admin</a>
           {% else %}
-            <a href="{{ url_for('my_orders') }}" class="btn-outline">Meus Pedidos</a>
+            <a href="{{ url_for('account') }}" class="btn-outline">Minha Conta</a>
           {% endif %}
           <a href="{{ url_for('logout') }}" class="btn-outline">Sair</a>
         {% else %}
           <a href="{{ url_for('login') }}" class="btn-outline">Entrar</a>
+          <a href="{{ url_for('register') }}" class="btn-outline">Criar Conta</a>
         {% endif %}
 
         <button type="button" class="cart-trigger" onclick="openCart()">
@@ -76,12 +78,32 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>sovietLuna</strong> — Produtos autorais da gatinha preta mais sociável do bairro.
+    <div class="container">
+      <div class="footer-main">
+        <div>
+          <div class="footer-brand">soviet<span class="accent">Luna</span></div>
+          <p class="footer-tagline">{{ site_settings.get('footer_text', 'Produtos autorais da gatinha preta mais sociável do bairro.') }}</p>
+        </div>
+        <div class="footer-col">
+          <h4>Navegar</h4>
+          <a href="{{ url_for('index') }}#catalogo">Catálogo</a>
+          <a href="{{ url_for('subscription') }}">Assinatura de Kits</a>
+          <a href="{{ url_for('diario') }}">Diário da Luna</a>
+          <a href="{{ url_for('index') }}#luna-galeria">A Camarada</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contato</h4>
+          <a href="{{ site_settings.get('instagram_url', 'https://www.instagram.com/') }}" target="_blank" rel="noopener">
+            Instagram {{ site_settings.get('instagram_handle', '@sovietluna') }}
+          </a>
+          <a href="{{ url_for('account') }}">Minha Conta</a>
+          <a href="{{ url_for('my_orders') }}">Meus Pedidos</a>
+          <a href="{{ url_for('subscription') }}">Assinar o Kit Luna</a>
+        </div>
       </div>
-      <div style="font-family: var(--font-mono); font-size: 12px; color: var(--muted);">
-        PIX oficial configurável no Painel Admin • Branco · Vermelho · Preto · Amarelo
+      <div class="footer-bottom">
+        <span>© 2026 sovietLuna · Comitê Central Felino</span>
+        <span>Envio pelos Correios · Butantã, São Paulo</span>
       </div>
     </div>
   </footer>
@@ -95,21 +117,77 @@
     </div>
     <div id="cart-items" class="cart-items"></div>
     <div class="cart-foot">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
-        <span style="font-family: var(--font-mono); text-transform: uppercase; font-size: 12px;">Total</span>
-        <strong id="cart-total" style="font-family: var(--font-mono); font-size: 20px;">R$ 0,00</strong>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom: 12px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
+          <span>Subtotal</span><span id="cart-subtotal">R$ 0,00</span>
+        </div>
+        <div id="cart-shipping-row" style="display:none; justify-content:space-between; font-size:13px; color:var(--muted);">
+          <span>Frete (Correios · Butantã)</span><span id="cart-shipping">R$ 0,00</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--line);">
+          <span style="font-family: var(--font-mono); text-transform: uppercase; font-size: 12px;">Total</span>
+          <strong id="cart-total" style="font-family: var(--font-mono); font-size: 20px;">R$ 0,00</strong>
+        </div>
+        <p style="font-family: var(--font-mono); font-size:10px; color:var(--muted); margin:2px 0 0; text-transform:uppercase;">
+          {{ site_settings.get('shipping_note', 'Frete Correios já incluído no valor.') }}
+        </p>
       </div>
 
-      <form class="checkout-form" onsubmit="submitCheckout(event)">
-        <input class="input" type="text" name="customer_name" placeholder="Seu nome completo" required
-               value="{{ current_user.name if current_user else '' }}">
-        <input class="input" type="email" name="customer_email" placeholder="Seu e-mail" required
-               value="{{ current_user.email if current_user else '' }}">
-        <input class="input" type="text" name="shipping_address" placeholder="Endereço completo + CEP para envio" required>
-        <input class="input" type="text" name="notes" placeholder="Observações (opcional)">
-        <p id="checkout-error" style="color: var(--red); font-size: 12px; margin: 0;"></p>
-        <button type="submit" class="btn-red">Gerar PIX do Pedido</button>
-      </form>
+      {% if current_user %}
+        <form class="checkout-form" onsubmit="submitCheckout(event)">
+          {% if enderecos_usuario %}
+            <label for="cart-address" style="font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;">Endereço de entrega</label>
+            <select class="input" name="address_id" id="cart-address" required>
+              {% for e in enderecos_usuario %}
+                <option value="{{ e.id }}" {% if e.is_default %}selected{% endif %}>
+                  {{ e.label }} — {{ e.street }}, {{ e.number }} — {{ e.city }}/{{ e.state }}
+                </option>
+              {% endfor %}
+            </select>
+            <a href="{{ url_for('account') }}" style="font-family: var(--font-mono); font-size: 11px; text-decoration: underline;">+ Gerenciar endereços</a>
+          {% else %}
+            <p style="font-size: 13px; color: var(--muted); margin: 0;">
+              Você ainda não tem endereço cadastrado.
+              <a href="{{ url_for('account') }}" style="text-decoration: underline;">Cadastre um endereço</a>
+              para finalizar a compra.
+            </p>
+          {% endif %}
+
+          <input class="input" type="text" name="notes" placeholder="Observações (opcional)">
+
+          <div class="pay-options" role="radiogroup" aria-label="Forma de pagamento">
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="pix" checked>
+              <span>PIX</span>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="debito">
+              <span>Débito</span>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="credito">
+              <span>Crédito</span>
+            </label>
+          </div>
+          <select class="input" name="installments" id="installments" aria-label="Parcelas" style="display:none;">
+            {% for n in range(1, 13) %}
+              <option value="{{ n }}">{{ n }}x{% if n == 1 %} à vista{% endif %}</option>
+            {% endfor %}
+          </select>
+          <p id="payment-hint" style="color: var(--muted); font-size: 11px; margin: 0;">
+            PIX gera o QR Code na hora. Cartões são finalizados por link de pagamento seguro.
+          </p>
+
+          <p id="checkout-error" style="color: var(--red); font-size: 12px; margin: 0;"></p>
+          <button type="submit" class="btn-red" {% if not enderecos_usuario %}disabled{% endif %}>Finalizar Pedido</button>
+        </form>
+      {% else %}
+        <div style="border: 1px solid var(--black); padding: 14px; text-align: center;">
+          <p style="font-size: 13px; margin: 0 0 10px;">Para comprar, entre ou crie sua conta.</p>
+          <a href="{{ url_for('login', next=url_for('index')) }}" class="btn-red" style="display:block; margin-bottom:8px;">Entrar</a>
+          <a href="{{ url_for('register') }}" class="btn-outline" style="display:block;">Criar conta</a>
+        </div>
+      {% endif %}
     </div>
   </aside>
 

@@ -6,10 +6,10 @@
   <div class="container hero-grid">
     <div class="hero-copy">
       <div>
-        <div class="eyebrow">Edição Independente • Comitê Central Felino</div>
-        <h1>Todo poder aos <em>miados</em> sociáveis.</h1>
+        <div class="eyebrow">{{ site_settings.get('hero_eyebrow', 'Edição Independente • Comitê Central Felino') }}</div>
+        <h1>{{ site_settings.get('hero_title', 'Todo poder aos *miados* sociáveis.')|emphasize }}</h1>
         <p class="hero-lead">
-          Adesivos vinílicos com frases revolucionárias, impressões 3D autorais e colecionáveis inspirados na <strong>Luna</strong> — a gatinha preta de olhos amarelos que exige sachê coletivo.
+          {{ site_settings.get('hero_lead', 'Adesivos vinílicos com frases revolucionárias, impressões 3D autorais e colecionáveis inspirados na Luna — a gatinha preta de olhos amarelos que exige sachê coletivo.') }}
         </p>
         <div class="hero-cta-row">
           <a href="#catalogo" class="btn-red">Explorar Catálogo</a>
@@ -35,9 +35,9 @@
 
     <div class="hero-visual">
       <div class="luna-frame">
-        <img src="{{ url_for('static', filename='images/luna/arte/luna-soviet-hero.png') }}" alt="Camarada Luna — retrato construtivista com boina vermelha">
+        <img src="{{ site_settings.get('hero_image', url_for('static', filename='images/luna/arte/luna-soviet-hero.png')) }}" alt="Camarada Luna — retrato oficial">
         <div class="luna-caption">
-          <span>Camarada Luna • Retrato Oficial</span>
+          <span>{{ site_settings.get('hero_caption', 'Camarada Luna • Retrato Oficial') }}</span>
           <span class="eyes-pill">Olhos #F4C430</span>
         </div>
       </div>
@@ -47,13 +47,12 @@
 
 <div class="manifesto-bar">
   <div class="container manifesto-track">
-    <span>OS MEIOS DE SACHÊ PERTENCEM AOS GATOS</span>
-    <span class="star">★</span>
-    <span>PROLETÁRIOS DO SOFÁ, UNI-VOS</span>
-    <span class="star">★</span>
-    <span>ABAIXO A DITADURA DA PORTA FECHADA</span>
-    <span class="star">★</span>
-    <span>SOVIETLUNA</span>
+    {% set manifesto = site_settings.get('manifesto', 'OS MEIOS DE SACHÊ PERTENCEM AOS GATOS ★ PROLETÁRIOS DO SOFÁ, UNI-VOS ★ ABAIXO A DITADURA DA PORTA FECHADA ★ SOVIETLUNA') %}
+    {% for frase in manifesto.split('★') %}
+      {% set frase = frase.strip() %}
+      {% if frase %}<span>{{ frase }}</span>{% endif %}
+      {% if not loop.last %}<span class="star">★</span>{% endif %}
+    {% endfor %}
   </div>
 </div>
 
@@ -105,6 +104,77 @@
       </div>
     {% else %}
       <p style="color: var(--muted);">Nenhum produto encontrado nesta categoria.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section subscription-section" id="assinatura">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Clube de Assinatura</div>
+        <h2>Receba o Kit Luna todo mês</h2>
+      </div>
+      <p style="margin:0; max-width: 440px; color: var(--muted); font-size: 14px;">
+        {{ site_settings.get('subscription_notice', 'Assine o Kit Luna e receba um kit completo todos os meses, direto na sua casa.') }}
+        <br><span style="font-family: var(--font-mono); font-size:11px; text-transform:uppercase; color:var(--red);">Frete já incluído nos planos.</span>
+      </p>
+    </div>
+
+    {% if planos %}
+      <div class="plans-grid">
+        {% for plano in planos %}
+          <article class="plan-card {% if loop.first %}plan-card-featured{% endif %}">
+            <span class="plan-months">
+              {{ plano.months }} mês{% if plano.months > 1 %}es{% endif %}
+            </span>
+            <h3>{{ plano.name }}</h3>
+            <div class="plan-price">
+              R$ {{ "%.2f"|format(plano.price)|replace(".", ",") }}
+              <small>≈ R$ {{ "%.2f"|format(plano.price / plano.months)|replace(".", ",") }}/mês</small>
+            </div>
+            <p>{{ plano.description }}</p>
+            <a href="{{ url_for('subscription') }}" class="btn-red">Assinar este plano</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Feed Oficial • {{ site_settings.get('instagram_handle', '@sovietluna') }}</div>
+        <h2>{{ site_settings.get('feed_title', 'Diário da Luna') }}</h2>
+      </div>
+      <p style="margin:0; max-width: 440px; color: var(--muted); font-size: 14px;">
+        {{ site_settings.get('feed_intro', 'Fotos, novidades e artigos do Comitê Central Felino.') }}
+        {% if site_settings.get('instagram_url') %}
+          <br><a href="{{ site_settings.get('instagram_url') }}" target="_blank" rel="noopener" style="text-decoration: underline;">Seguir no Instagram</a>
+        {% endif %}
+      </p>
+    </div>
+
+    {% if posts_recentes %}
+      <div class="feed-grid">
+        {% for post in posts_recentes %}
+          <article class="feed-card">
+            <a href="{{ url_for('diario_post', slug=post.slug) }}">
+              {% if post.image_url %}
+                <div class="feed-image"><img src="{{ post.image_url }}" alt="{{ post.title }}" loading="lazy"></div>
+              {% endif %}
+              <div class="feed-body">
+                <h3>{{ post.title }}</h3>
+                {% if post.body %}<p>{{ post.body[:120] }}{% if post.body|length > 120 %}…{% endif %}</p>{% endif %}
+                <span class="feed-more">Ler →</span>
+              </div>
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+      <a href="{{ url_for('diario') }}" class="btn-outline" style="margin-top: 18px;">Ver o Diário completo</a>
     {% endif %}
   </div>
 </section>

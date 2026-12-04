@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ site_settings.get('feed_title', 'Diário da Luna') }} — sovietLuna{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Feed Oficial • {{ site_settings.get('instagram_handle', '@sovietluna') }}</div>
+        <h2>{{ site_settings.get('feed_title', 'Diário da Luna') }}</h2>
+      </div>
+      <p style="margin:0; max-width: 440px; color: var(--muted); font-size: 14px;">
+        {{ site_settings.get('feed_intro', 'Fotos, novidades e artigos do Comitê Central Felino.') }}
+        {% if site_settings.get('instagram_url') %}
+          <br><a href="{{ site_settings.get('instagram_url') }}" target="_blank" rel="noopener" style="text-decoration: underline;">Seguir no Instagram</a>
+        {% endif %}
+      </p>
+    </div>
+
+    {% if posts %}
+      <div class="feed-grid">
+        {% for post in posts %}
+          <article class="feed-card">
+            <a href="{{ url_for('diario_post', slug=post.slug) }}">
+              {% if post.image_url %}
+                <div class="feed-image"><img src="{{ post.image_url }}" alt="{{ post.title }}" loading="lazy"></div>
+              {% endif %}
+              <div class="feed-body">
+                <h3>{{ post.title }}</h3>
+                {% if post.body %}
+                  <p>{{ post.body[:160] }}{% if post.body|length > 160 %}…{% endif %}</p>
+                {% endif %}
+                <span class="feed-more">Ler publicação →</span>
+              </div>
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel-box">
+        <p style="color: var(--muted); margin: 0;">
+          Nenhuma publicação ainda. Os administradores podem adicionar fotos e artigos no Painel Admin.
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

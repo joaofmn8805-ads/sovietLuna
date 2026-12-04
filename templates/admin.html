@@ -29,10 +29,92 @@
         <span>Produtos Ativos</span>
         <strong>{{ resumo.produtos_ativos }}</strong>
       </div>
+      <div class="stat-card" style="border-left: 4px solid var(--black);">
+        <span>Assinaturas Ativas</span>
+        <strong>{{ resumo.assinaturas_ativas }}</strong>
+      </div>
     </div>
 
-    <!-- Configurações do PIX (editável no futuro sem mexer no código) -->
+    <!-- Personalização do Site -->
+    <div class="panel-box" style="margin-bottom: 32px;">
+      <div class="eyebrow">Aparência</div>
+      <h3 style="font-family: var(--font-display); margin-top: 0;">Personalizar o Site</h3>
+      <p style="color: var(--muted); font-size: 13px; margin-top: 0;">
+        Edite os textos da vitrine e envie a foto principal. No título, use <code>*palavra*</code> para deixar a palavra em vermelho.
+      </p>
+      <form method="POST" action="{{ url_for('admin_update_site') }}" enctype="multipart/form-data">
+        <div class="form-group">
+          <label>Aviso da Barra Superior</label>
+          <input class="input" name="store_notice" value="{{ site_settings.get('store_notice', '') }}">
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label>Sobretítulo do Hero</label>
+            <input class="input" name="hero_eyebrow" value="{{ site_settings.get('hero_eyebrow', '') }}">
+          </div>
+          <div class="form-group">
+            <label>Título do Hero</label>
+            <input class="input" name="hero_title" value="{{ site_settings.get('hero_title', '') }}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Texto de Apresentação</label>
+          <textarea class="input" name="hero_lead" rows="2">{{ site_settings.get('hero_lead', '') }}</textarea>
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label>Legenda da Foto Principal</label>
+            <input class="input" name="hero_caption" value="{{ site_settings.get('hero_caption', '') }}">
+          </div>
+          <div class="form-group">
+            <label>Foto Principal (URL ou envie abaixo)</label>
+            <input class="input" name="hero_image" value="{{ site_settings.get('hero_image', '') }}">
+          </div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label>Enviar Nova Foto Principal</label>
+            <input class="input" type="file" name="hero_image_file" accept="image/*">
+          </div>
+          <div class="form-group">
+            <label>Prévia Atual</label>
+            <img src="{{ site_settings.get('hero_image', '') }}" alt="Foto principal atual" class="admin-thumb-wide">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Faixa de Manifesto (separe as frases com ★)</label>
+          <textarea class="input" name="manifesto" rows="2">{{ site_settings.get('manifesto', '') }}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Texto do Rodapé</label>
+          <input class="input" name="footer_text" value="{{ site_settings.get('footer_text', '') }}">
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label>Link do Instagram da Luna</label>
+            <input class="input" name="instagram_url" value="{{ site_settings.get('instagram_url', '') }}" placeholder="https://instagram.com/...">
+          </div>
+          <div class="form-group">
+            <label>@ do Instagram</label>
+            <input class="input" name="instagram_handle" value="{{ site_settings.get('instagram_handle', '') }}" placeholder="@sovietluna">
+          </div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label>Título do Diário/Feed</label>
+            <input class="input" name="feed_title" value="{{ site_settings.get('feed_title', '') }}">
+          </div>
+          <div class="form-group">
+            <label>Introdução do Diário/Feed</label>
+            <input class="input" name="feed_intro" value="{{ site_settings.get('feed_intro', '') }}">
+          </div>
+        </div>
+        <button type="submit" class="btn-red">Salvar Personalização</button>
+      </form>
+    </div>
+
     <div class="pix-grid" style="margin-top: 0;">
+      <!-- Configuração PIX -->
       <div class="panel-box">
         <div class="eyebrow">Pagamentos</div>
         <h3 style="font-family: var(--font-display); margin-top: 0;">Configuração da Chave PIX</h3>
@@ -50,10 +132,28 @@
             <input class="input" name="pix_city" value="{{ site_settings.get('pix_city', '') }}" required>
           </div>
           <div class="form-group">
-            <label>Aviso na Barra Superior</label>
-            <input class="input" name="store_notice" value="{{ site_settings.get('store_notice', '') }}">
+            <label>Link de Pagamento — Cartão de Débito (opcional)</label>
+            <input class="input" name="debit_payment_link" value="{{ site_settings.get('debit_payment_link', '') }}" placeholder="https://link-do-seu-processador/debito">
           </div>
-          <button type="submit" class="btn-red">Salvar Configuração PIX</button>
+          <div class="form-group">
+            <label>Link de Pagamento — Cartão de Crédito (opcional)</label>
+            <input class="input" name="credit_payment_link" value="{{ site_settings.get('credit_payment_link', '') }}" placeholder="https://link-do-seu-processador/credito">
+          </div>
+          <div class="form-group">
+            <label>Aviso do Clube de Assinatura</label>
+            <textarea class="input" name="subscription_notice" rows="2">{{ site_settings.get('subscription_notice', '') }}</textarea>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Frete Correios (R$) — Butantã</label>
+              <input class="input" name="shipping_fee" value="{{ site_settings.get('shipping_fee', '19.90') }}" placeholder="19,90">
+            </div>
+            <div class="form-group">
+              <label>Texto do Frete</label>
+              <input class="input" name="shipping_note" value="{{ site_settings.get('shipping_note', '') }}">
+            </div>
+          </div>
+          <button type="submit" class="btn-red">Salvar Pagamentos e Assinatura</button>
         </form>
       </div>
 
@@ -61,12 +161,15 @@
       <div class="panel-box">
         <div class="eyebrow">Catálogo</div>
         <h3 style="font-family: var(--font-display); margin-top: 0;">Novo Produto da Luna</h3>
+        <p style="color: var(--muted); font-size: 13px; margin-top: 0;">
+          Sem foto por enquanto? O produto entra com um placeholder e você pode enviar a foto real depois.
+        </p>
         <form method="POST" action="{{ url_for('admin_add_product') }}" enctype="multipart/form-data">
           <div class="form-group">
             <label>Nome do Produto</label>
             <input class="input" name="name" required placeholder="Ex.: Adesivo Luna Bolchevique">
           </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+          <div class="admin-grid-3">
             <div class="form-group">
               <label>Categoria</label>
               <select name="category">
@@ -77,7 +180,7 @@
             </div>
             <div class="form-group">
               <label>Preço (R$)</label>
-              <input class="input" name="price" required placeholder="19.90">
+              <input class="input" name="price" required placeholder="19,90">
             </div>
             <div class="form-group">
               <label>Estoque</label>
@@ -92,20 +195,10 @@
             <label>Descrição</label>
             <textarea class="input" name="description" rows="2" required></textarea>
           </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="admin-grid-2">
             <div class="form-group">
-              <label>Foto da Luna (preset)</label>
-              <select name="image_preset">
-                <option value="/static/images/luna/arte/luna-soviet-hero.png">Retrato Oficial (Comitê Central)</option>
-                <option value="/static/images/luna/arte/adesivo-meios-de-sache.png">Adesivo — Meios de Sachê</option>
-                <option value="/static/images/luna/arte/adesivo-proletarios-sofa.png">Adesivo — Proletários do Sofá</option>
-                <option value="/static/images/luna/arte/adesivo-porta-fechada.png">Adesivo — Porta Fechada</option>
-                <option value="/static/images/luna/arte/3d-busto-luna-boina.png">3D — Busto Camarada Luna</option>
-                <option value="/static/images/luna/arte/3d-chaveiro-foice-patinha.png">3D — Chaveiro Foice & Patinha</option>
-                <option value="/static/images/luna/arte/3d-marcador-manifesto.png">3D — Marcador Manifesto</option>
-                <option value="/static/images/luna/arte/ecobag-manifesto-sache.png">Ecobag — Manifesto do Sachê</option>
-                <option value="/static/images/luna/arte/poster-construtivista-luna.png">Pôster — Comitê Central Luna</option>
-              </select>
+              <label>URL da Foto (opcional)</label>
+              <input class="input" name="image_url" placeholder="/static/images/uploads/foto.jpg">
             </div>
             <div class="form-group">
               <label>Ou enviar nova foto</label>
@@ -151,11 +244,19 @@
                     <div>{{ item.quantity }}x {{ item.product_name }}</div>
                   {% endfor %}
                 </td>
-                <td style="font-family: var(--font-mono);">R$ {{ "%.2f"|format(p.total)|replace(".", ",") }}</td>
+                <td style="font-family: var(--font-mono);">
+                  R$ {{ "%.2f"|format(p.total)|replace(".", ",") }}
+                  <br><small style="color: var(--muted);">
+                    {% if p.payment_method == 'pix' %}PIX
+                    {% elif p.payment_method == 'debito' %}Débito
+                    {% elif p.payment_method == 'credito' %}Crédito {{ p.installments }}x
+                    {% else %}{{ p.payment_method }}{% endif %}
+                  </small>
+                </td>
                 <td>
                   <form method="POST" action="{{ url_for('admin_update_order_status', order_id=p.id) }}" style="display:flex; gap:6px; align-items:center;">
                     <select name="status" style="width:auto; padding:6px;">
-                      {% for st in ['aguardando_pix', 'pago', 'em_producao', 'enviado', 'cancelado'] %}
+                      {% for st in ['aguardando_pix', 'aguardando_pagamento', 'pago', 'em_producao', 'enviado', 'cancelado'] %}
                         <option value="{{ st }}" {% if p.status == st %}selected{% endif %}>{{ st | replace('_', ' ') }}</option>
                       {% endfor %}
                     </select>
@@ -171,49 +272,426 @@
       </div>
     </div>
 
-    <!-- Produtos -->
+    <!-- Assinaturas -->
     <div style="margin-top: 40px;">
-      <h3 style="font-family: var(--font-display);">Produtos Cadastrados</h3>
+      <h3 style="font-family: var(--font-display);">Assinaturas de Kits</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Produto</th>
-              <th>Categoria</th>
-              <th>Preço / Estoque / Visível</th>
+              <th>Código</th>
+              <th>Cliente / Entrega</th>
+              <th>Plano</th>
+              <th>Valor / Pagamento</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
-            {% for pr in produtos %}
+            {% for a in assinaturas %}
               <tr>
-                <td><strong>{{ pr.name }}</strong></td>
-                <td style="font-family: var(--font-mono);">{{ pr.category }}</td>
+                <td style="font-family: var(--font-mono); font-weight: 700;">
+                  {{ a.code }}<br><small style="color:var(--muted);">{{ a.created_at }}</small>
+                </td>
                 <td>
-                  <form method="POST" action="{{ url_for('admin_update_product', product_id=pr.id) }}" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    <input class="input" name="price" value="{{ '%.2f'|format(pr.price) }}" style="width:90px; padding:6px;">
-                    <input class="input" name="stock" type="number" value="{{ pr.stock }}" style="width:75px; padding:6px;">
-                    <label style="font-size:12px;">
-                      <input type="checkbox" name="active" value="1" {% if pr.active == 1 %}checked{% endif %}> Ativo
-                    </label>
-                    <button type="submit" class="btn-outline" style="padding:6px 10px;">Salvar</button>
+                  <strong>{{ a.customer_name }}</strong> ({{ a.customer_email }})<br>
+                  {% if a.phone %}<small>{{ a.phone }}</small><br>{% endif %}
+                  <small>{{ a.shipping_address }}</small>
+                </td>
+                <td>{{ a.plan_name }}</td>
+                <td style="font-family: var(--font-mono);">
+                  R$ {{ "%.2f"|format(a.price)|replace(".", ",") }}
+                  <br><small style="color: var(--muted);">
+                    {% if a.payment_method == 'pix' %}PIX
+                    {% elif a.payment_method == 'debito' %}Débito
+                    {% elif a.payment_method == 'credito' %}Crédito {{ a.installments }}x
+                    {% else %}{{ a.payment_method }}{% endif %}
+                  </small>
+                </td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_update_subscription_status', subscription_id=a.id) }}" style="display:flex; gap:6px; align-items:center;">
+                    <select name="status" style="width:auto; padding:6px;">
+                      {% for st in ['pendente', 'ativa', 'pausada', 'cancelada'] %}
+                        <option value="{{ st }}" {% if a.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-outline" style="padding:6px 10px;">OK</button>
                   </form>
                 </td>
               </tr>
+            {% else %}
+              <tr><td colspan="5" style="color: var(--muted);">Nenhuma assinatura ainda.</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     </div>
 
+    <!-- Planos de Assinatura -->
+    <div style="margin-top: 40px;">
+      <h3 style="font-family: var(--font-display);">Planos de Assinatura</h3>
+      <p style="color: var(--muted); font-size: 13px;">Ajuste preços, duração e descrição sem mexer no código.</p>
+      <div class="admin-products">
+        {% for plano in planos %}
+          <details class="admin-product">
+            <summary>
+              <span class="admin-product-name">{{ plano.name }}</span>
+              <span class="admin-product-meta">{{ plano.months }} mês{% if plano.months > 1 %}es{% endif %}</span>
+              <span class="admin-product-meta">R$ {{ "%.2f"|format(plano.price)|replace(".", ",") }}</span>
+              <span class="status-pill {% if plano.active %}status-pago{% else %}status-cancelado{% endif %}">
+                {{ 'Ativo' if plano.active else 'Oculto' }}
+              </span>
+            </summary>
+            <form method="POST" action="{{ url_for('admin_update_plan', plan_id=plano.id) }}" class="admin-product-form">
+              <div class="admin-grid-3">
+                <div class="form-group">
+                  <label>Nome</label>
+                  <input class="input" name="name" value="{{ plano.name }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Preço (R$)</label>
+                  <input class="input" name="price" value="{{ '%.2f'|format(plano.price) }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Duração (meses)</label>
+                  <input class="input" name="months" type="number" min="1" value="{{ plano.months }}" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Descrição</label>
+                <textarea class="input" name="description" rows="2">{{ plano.description }}</textarea>
+              </div>
+              <div class="admin-product-actions">
+                <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+                  <input type="checkbox" name="active" value="1" {% if plano.active == 1 %}checked{% endif %}> Visível na loja
+                </label>
+                <button type="submit" class="btn-black">Salvar Plano</button>
+              </div>
+            </form>
+          </details>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Produtos -->
+    <div style="margin-top: 40px;">
+      <h3 style="font-family: var(--font-display);">Produtos Cadastrados</h3>
+      <p style="color: var(--muted); font-size: 13px;">Clique em um produto para editar nome, preço, descrição, foto e visibilidade.</p>
+
+      <div class="admin-products">
+        {% for pr in produtos %}
+          <details class="admin-product">
+            <summary>
+              <img src="{{ pr.image_url }}" alt="{{ pr.name }}" class="admin-thumb">
+              <span class="admin-product-name">{{ pr.name }}</span>
+              <span class="admin-product-meta">{{ pr.category | replace('-', ' ') }}</span>
+              <span class="admin-product-meta">R$ {{ "%.2f"|format(pr.price)|replace(".", ",") }}</span>
+              <span class="admin-product-meta">{{ pr.stock }} un.</span>
+              <span class="status-pill {% if pr.active %}status-pago{% else %}status-cancelado{% endif %}">
+                {{ 'Ativo' if pr.active else 'Oculto' }}
+              </span>
+            </summary>
+
+            <form method="POST" action="{{ url_for('admin_update_product', product_id=pr.id) }}" enctype="multipart/form-data" class="admin-product-form">
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label>Nome</label>
+                  <input class="input" name="name" value="{{ pr.name }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Categoria</label>
+                  <select name="category">
+                    <option value="adesivos" {% if pr.category == 'adesivos' %}selected{% endif %}>Adesivos</option>
+                    <option value="impressao-3d" {% if pr.category == 'impressao-3d' %}selected{% endif %}>Impressão 3D</option>
+                    <option value="colecionaveis" {% if pr.category == 'colecionaveis' %}selected{% endif %}>Colecionáveis</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-grid-3">
+                <div class="form-group">
+                  <label>Preço (R$)</label>
+                  <input class="input" name="price" value="{{ '%.2f'|format(pr.price) }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Estoque</label>
+                  <input class="input" name="stock" type="number" value="{{ pr.stock }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Selo</label>
+                  <input class="input" name="badge" value="{{ pr.badge }}" placeholder="NOVO, LIMITADO...">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Frase da Luna</label>
+                <input class="input" name="phrase" value="{{ pr.phrase }}">
+              </div>
+
+              <div class="form-group">
+                <label>Descrição</label>
+                <textarea class="input" name="description" rows="3" required>{{ pr.description }}</textarea>
+              </div>
+
+              <div class="admin-grid-3">
+                <div class="form-group">
+                  <label>URL da Foto</label>
+                  <input class="input" name="image_url" value="{{ pr.image_url }}">
+                </div>
+                <div class="form-group">
+                  <label>Trocar Foto</label>
+                  <input class="input" type="file" name="image_file" accept="image/*">
+                </div>
+                <div class="form-group">
+                  <label>Prévia</label>
+                  <img src="{{ pr.image_url }}" alt="{{ pr.name }}" class="admin-thumb-wide">
+                </div>
+              </div>
+
+              <div class="admin-product-actions">
+                <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+                  <input type="checkbox" name="active" value="1" {% if pr.active == 1 %}checked{% endif %}> Visível na loja
+                </label>
+                <button type="submit" class="btn-black">Salvar Alterações</button>
+              </div>
+            </form>
+            <form method="POST" action="{{ url_for('admin_add_stock', product_id=pr.id) }}"
+                  style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+              <input class="input" type="number" name="qty" min="1" placeholder="Qtd" style="max-width:110px;" required>
+              <button type="submit" class="btn-outline" style="padding:6px 10px; font-size:11px;">Repor Estoque</button>
+            </form>
+          </details>
+        {% else %}
+          <p style="color: var(--muted);">Nenhum produto cadastrado ainda.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Cadastros Pendentes -->
+    <div style="margin-top: 40px;">
+      <h3 style="font-family: var(--font-display);">Cadastros Pendentes de Confirmação</h3>
+      <p style="color: var(--muted); font-size: 13px;">
+        Contas só compram depois de confirmar o e-mail. Se o envio falhar, confirme manualmente aqui.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>E-mail</th><th>Criado em</th><th>Ações</th></tr>
+          </thead>
+          <tbody>
+            {% for u in pendentes %}
+              <tr>
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td style="font-family: var(--font-mono); font-size: 12px;">{{ u.created_at }}</td>
+                <td style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <form method="POST" action="{{ url_for('admin_verify_user', user_id=u.id) }}">
+                    <button type="submit" class="btn-outline" style="padding:6px 10px; font-size:11px;">Confirmar</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin_delete_user', user_id=u.id) }}"
+                        onsubmit="return confirm('Excluir este cadastro?');">
+                    <button type="submit" class="btn-outline" style="padding:6px 10px; font-size:11px;">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" style="color: var(--muted);">Nenhum cadastro pendente.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- E-mail / SMTP -->
+    <div style="margin-top: 40px;">
+      <h3 style="font-family: var(--font-display);">E-mail de Confirmação (SMTP)</h3>
+      {% if not site_settings.get('smtp_host') %}
+        <div style="border-left: 4px solid var(--yellow); background: #FFFDF8; padding: 12px 14px; margin-bottom: 14px; font-size: 14px;">
+          <strong>Envio automático desligado.</strong>
+          Você pode confirmar os cadastros manualmente na seção
+          <em>Cadastros Pendentes</em> acima. Para automatizar por e-mail, preencha os campos abaixo.
+        </div>
+      {% endif %}
+      <p style="color: var(--muted); font-size: 13px;">
+        Necessário para enviar o link de confirmação. No Gmail, use uma
+        <strong>senha de app</strong> (não a senha normal). Host típico: <code>smtp.gmail.com</code>, porta <code>587</code>, TLS ligado.
+      </p>
+      <div class="panel-box">
+        <form method="POST" action="{{ url_for('admin_update_email') }}">
+          <div class="form-group">
+            <label>URL pública do site (links dos e-mails)</label>
+            <input class="input" name="site_url" value="{{ site_settings.get('site_url', '') }}" placeholder="https://seudominio.com.br">
+            <small style="color: var(--muted); font-size: 12px;">
+              Deixe vazio para detectar automaticamente. Em produção, use o endereço com <code>https://</code>.
+            </small>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Servidor SMTP</label>
+              <input class="input" name="smtp_host" value="{{ site_settings.get('smtp_host', '') }}" placeholder="smtp.gmail.com">
+            </div>
+            <div class="form-group">
+              <label>Porta</label>
+              <input class="input" name="smtp_port" value="{{ site_settings.get('smtp_port', '587') }}" placeholder="587">
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Usuário / E-mail</label>
+              <input class="input" name="smtp_user" value="{{ site_settings.get('smtp_user', '') }}" placeholder="sovietluna@gmail.com">
+            </div>
+            <div class="form-group">
+              <label>Senha de App</label>
+              <input class="input" name="smtp_password" type="password"
+                     placeholder="{% if site_settings.get('smtp_password') %}•••••••• (deixe em branco para manter){% else %}senha de app{% endif %}">
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Remetente (From)</label>
+              <input class="input" name="smtp_from" value="{{ site_settings.get('smtp_from', '') }}" placeholder="sovietLuna <sovietluna@gmail.com>">
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <label style="font-size:14px; display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" name="smtp_tls" value="1" {% if site_settings.get('smtp_tls', '1') == '1' %}checked{% endif %}> Usar TLS (recomendado)
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="btn-black">Salvar Configuração de E-mail</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin_test_email') }}" style="margin-top: 12px;">
+          <button type="submit" class="btn-outline">Enviar e-mail de teste para mim</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Diário / Fotos da Luna -->
+    <div style="margin-top: 40px;">
+      <h3 style="font-family: var(--font-display);">Diário da Luna — Fotos e Artigos</h3>
+      <p style="color: var(--muted); font-size: 13px;">
+        Publique fotos da Luna, novidades e artigos. Tudo aparece em
+        <a href="{{ url_for('diario') }}" target="_blank" style="text-decoration: underline;">/diario</a>.
+      </p>
+
+      <div class="panel-box" style="margin-bottom: 20px;">
+        <form method="POST" action="{{ url_for('admin_add_post') }}" enctype="multipart/form-data">
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Título</label>
+              <input class="input" name="title" placeholder="Ex.: A Luna descobriu a caixa nova" required>
+            </div>
+            <div class="form-group">
+              <label>Link do Instagram (opcional)</label>
+              <input class="input" name="instagram_url" placeholder="https://instagram.com/p/...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Texto / Artigo (opcional se houver foto)</label>
+            <textarea class="input" name="body" rows="3" placeholder="Conte a história..."></textarea>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Foto (upload)</label>
+              <input class="input" type="file" name="image_file" accept="image/*">
+            </div>
+            <div class="form-group">
+              <label>ou URL da foto</label>
+              <input class="input" name="image_url" placeholder="/static/images/luna/... ou https://...">
+            </div>
+          </div>
+          <button type="submit" class="btn-red">Publicar no Diário</button>
+        </form>
+      </div>
+
+      <div class="admin-products">
+        {% for post in posts %}
+          <details class="admin-product">
+            <summary>
+              {% if post.image_url %}
+                <img src="{{ post.image_url }}" alt="" class="admin-thumb">
+              {% endif %}
+              <span class="admin-product-name">{{ post.title }}</span>
+              <span class="admin-product-meta">{{ post.created_at }}</span>
+              <span class="status-pill {% if post.active %}status-pago{% else %}status-cancelado{% endif %}">
+                {{ 'Publicado' if post.active else 'Oculto' }}
+              </span>
+            </summary>
+            <form method="POST" action="{{ url_for('admin_update_post', post_id=post.id) }}" enctype="multipart/form-data" class="admin-product-form">
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label>Título</label>
+                  <input class="input" name="title" value="{{ post.title }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Link do Instagram</label>
+                  <input class="input" name="instagram_url" value="{{ post.instagram_url }}">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Texto</label>
+                <textarea class="input" name="body" rows="3">{{ post.body }}</textarea>
+              </div>
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label>Trocar foto (upload)</label>
+                  <input class="input" type="file" name="image_file" accept="image/*">
+                </div>
+                <div class="form-group">
+                  <label>URL da foto</label>
+                  <input class="input" name="image_url" value="{{ post.image_url }}">
+                </div>
+              </div>
+              <div class="admin-product-actions">
+                <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+                  <input type="checkbox" name="active" value="1" {% if post.active %}checked{% endif %}> Publicado
+                </label>
+                <button type="submit" class="btn-black">Salvar Publicação</button>
+              </div>
+            </form>
+            <form method="POST" action="{{ url_for('admin_delete_post', post_id=post.id) }}"
+                  onsubmit="return confirm('Apagar esta publicação?');" style="margin-top:10px;">
+              <button type="submit" class="btn-outline" style="padding:6px 10px; font-size:11px;">Apagar Publicação</button>
+            </form>
+          </details>
+        {% else %}
+          <p style="color: var(--muted); font-size: 13px;">Nenhuma publicação ainda.</p>
+        {% endfor %}
+      </div>
+    </div>
+
     <!-- Contas Admin + Troca de Senha -->
     <div class="pix-grid">
       <div class="panel-box">
-        <h3 style="font-family: var(--font-display); margin-top: 0;">Administradores (2 Contas)</h3>
-        <ul style="padding-left: 18px; margin: 0;">
+        <h3 style="font-family: var(--font-display); margin-top: 0;">Administradores ({{ admins|length }})</h3>
+        <ul style="padding-left: 0; margin: 0 0 16px; list-style: none;">
           {% for adm in admins %}
-            <li style="margin-bottom: 8px;"><strong>{{ adm.name }}</strong> — <code>{{ adm.email }}</code></li>
+            <li style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <span><strong>{{ adm.name }}</strong><br><code style="font-size:11px;">{{ adm.email }}</code></span>
+              {% if adm.email|lower != current_user.email|lower %}
+                <form method="POST" action="{{ url_for('admin_remove_admin', user_id=adm.id) }}"
+                      onsubmit="return confirm('Remover acesso admin de {{ adm.email }}?');">
+                  <button type="submit" class="btn-outline" style="padding:5px 9px; font-size:10px;">Remover</button>
+                </form>
+              {% endif %}
+            </li>
           {% endfor %}
         </ul>
+        <form method="POST" action="{{ url_for('admin_add_admin') }}">
+          <div class="form-group">
+            <label>Adicionar administrador por e-mail</label>
+            <input class="input" name="email" type="email" placeholder="email@gmail.com" required>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label>Nome (opcional)</label>
+              <input class="input" name="name">
+            </div>
+            <div class="form-group">
+              <label>Senha (só se a conta não existir)</label>
+              <input class="input" name="password" type="password" minlength="6" placeholder="mín. 6 caracteres">
+            </div>
+          </div>
+          <button type="submit" class="btn-black">Adicionar Admin</button>
+        </form>
       </div>
       <div class="panel-box">
         <h3 style="font-family: var(--font-display); margin-top: 0;">Alterar Minha Senha</h3>
