@@ -49,3 +49,8 @@ Loja oficial da gatinha comunista **Luna** — adesivos, impressões 3D e produt
 - Subir o repositório para o GitHub via MCP/Git após validação local.
 - Enviar fotos reais dos produtos e ajustar preços/descrições finais pelo Painel Admin.
 - Configurar SMTP no painel (ex.: Gmail com senha de app) para ativar o envio real dos links de confirmação.
+
+## Deploy (Render)
+- `render.yaml` cria o serviço web Python, o disco persistente `/var/data` (SQLite em `SOVIETLUNA_DB_PATH`) e os uploads persistentes via `start.sh`.
+- Variáveis obrigatórias: `SOVIETLUNA_SECRET`, `SOVIETLUNA_ADMIN_EMAILS`, `SOVIETLUNA_ADMIN_PASSWORD`. O SMTP é configurado depois no painel admin.
+- Localmente, para simular produção: `.venv/bin/gunicorn app:app --bind 127.0.0.1:5050`.

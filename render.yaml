@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: sovietluna
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash start.sh
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SOVIETLUNA_SECRET
+        generateValue: true
+      - key: SOVIETLUNA_DB_PATH
+        value: /var/data/sovietluna.db
+      - key: SOVIETLUNA_ADMIN_EMAILS
+        sync: false
+      - key: SOVIETLUNA_ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: dados-sovietluna
+      mountPath: /var/data
+      sizeGB: 1

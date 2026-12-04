@@ -5,7 +5,9 @@ import sqlite3
 from werkzeug.security import generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "sovietluna.db")
+DB_PATH = os.environ.get("SOVIETLUNA_DB_PATH") or os.path.join(
+    BASE_DIR, "sovietluna.db"
+)
 
 PLACEHOLDERS = {
     "adesivos": "/static/images/placeholders/adesivos.svg",
@@ -30,6 +32,9 @@ def get_db() -> sqlite3.Connection:
 
 def init_db() -> None:
     """Cria as tabelas se não existirem e popula dados iniciais."""
+    diretorio = os.path.dirname(DB_PATH)
+    if diretorio:
+        os.makedirs(diretorio, exist_ok=True)
     conn = get_db()
     cur = conn.cursor()
 
